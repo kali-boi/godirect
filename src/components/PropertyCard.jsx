@@ -16,7 +16,8 @@ export default function PropertyCard({
   onSelectProperty,
   onToggleWishlist,
   isWishlisted,
-  onOpenChatWithHost
+  onOpenChatWithHost,
+  onScheduleTour
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
@@ -166,18 +167,37 @@ export default function PropertyCard({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenChatWithHost(property);
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 hover:border-[#018F8B] hover:text-[#018F8B] text-[#122525] text-xs font-medium transition-colors"
-            title="Message landlord directly"
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Message</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onScheduleTour && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onScheduleTour(property);
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#018F8B]/10 hover:bg-[#018F8B] text-[#018F8B] hover:text-white text-xs font-semibold transition-colors"
+                title="Book property inspection"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Inspect</span>
+              </button>
+            )}
+
+            {onOpenChatWithHost && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenChatWithHost(property);
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 hover:border-[#122525] text-[#122525] text-xs font-medium transition-colors"
+                title="Message landlord directly"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>Message</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

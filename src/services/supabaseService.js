@@ -359,6 +359,96 @@ export async function getUserScheduledTours(userId) {
 }
 
 // ==============================================================================
+// 4B. ON-DEMAND PROPERTY INSPECTION SERVICES
+// ==============================================================================
+export async function createInspectionRequest(requestData) {
+  const requestCode = `INS-${Date.now().toString().slice(-6)}`;
+  const payload = {
+    request_code: requestCode,
+    user_id: requestData.userId || null,
+    property_id: requestData.propertySource === 'platform' ? (requestData.propertyId || null) : null,
+    property_source: requestData.propertySource || 'external',
+    service_tier: requestData.serviceTier || 'live_video_walkthrough',
+    external_property_address: requestData.externalAddress || null,
+    external_property_city: requestData.externalCity || null,
+    listing_url: requestData.listingUrl || null,
+    site_contact_name: requestData.siteContactName || null,
+    site_contact_phone: requestData.siteContactPhone || null,
+    client_name: requestData.clientName,
+    client_email: requestData.clientEmail,
+    client_phone: requestData.clientPhone,
+    preferred_date: requestData.preferredDate,
+    preferred_time: requestData.preferredTime,
+    notes: requestData.notes || null,
+    fee_amount: Number(requestData.feeAmount || 0),
+    currency: 'NGN',
+    status: 'pending'
+  };
+
+  try {
+    const { data, error } = await supabase
+      .from('inspection_requests')
+      .insert(payload)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { success: true, data };
+  } catch (err) {
+    console.warn('createInspectionRequest DB error:', err.message);
+    return { success: false, error: err.message, fallbackData: payload };
+  }
+}
+
+export async function getUserInspectionRequests(userId) {
+  try {
+    const { data, error } = await supabase
+      .from('inspection_requests')
+      .select('*, properties(title, city, state, images)')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+  } catch (err) {
+    console.warn('getUserInspectionRequests error:', err);
+    return [];
+  }
+}
+
+export async function getAllInspectionRequests() {
+  try {
+    const { data, error } = await supabase
+      .from('inspection_requests')
+      .select('*, properties(title, city, state)')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+  } catch (err) {
+    console.warn('getAllInspectionRequests error:', err);
+    return [];
+  }
+}
+
+export async function updateInspectionRequestStatus(id, updates) {
+  try {
+    const { data, error } = await supabase
+      .from('inspection_requests')
+      .update({ ...updates, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { success: true, data };
+  } catch (err) {
+    console.warn('updateInspectionRequestStatus error:', err);
+    return { success: false, error: err.message };
+  }
+}
+
+// ==============================================================================
 // 5. CHAT MESSAGES PERSISTENCE
 // ==============================================================================
 export async function saveChatMessage({ conversationId, senderId, text, mediaUrl = null }) {

@@ -297,6 +297,36 @@ CREATE TABLE IF NOT EXISTS public.scheduled_tours (
 );
 
 -- ==============================================================================
+-- 14B. ON-DEMAND PROPERTY INSPECTION SERVICES (ON-PLATFORM & OFF-PLATFORM)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS public.inspection_requests (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    request_code TEXT UNIQUE NOT NULL,
+    user_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+    property_id UUID REFERENCES public.properties(id) ON DELETE SET NULL,
+    property_source TEXT NOT NULL DEFAULT 'external', -- 'platform' | 'external'
+    service_tier TEXT NOT NULL DEFAULT 'live_video_walkthrough', -- 'live_video_walkthrough' | 'physical_escort'
+    external_property_address TEXT,
+    external_property_city TEXT,
+    listing_url TEXT,
+    site_contact_name TEXT,
+    site_contact_phone TEXT,
+    client_name TEXT NOT NULL,
+    client_email TEXT NOT NULL,
+    client_phone TEXT NOT NULL,
+    preferred_date DATE NOT NULL,
+    preferred_time TEXT NOT NULL,
+    notes TEXT,
+    fee_amount NUMERIC(15, 2) NOT NULL DEFAULT 25000.00,
+    currency TEXT NOT NULL DEFAULT 'NGN',
+    assigned_inspector_name TEXT DEFAULT 'Pending Assignment',
+    report_summary TEXT,
+    status TEXT NOT NULL DEFAULT 'pending', -- 'pending' | 'confirmed' | 'completed' | 'cancelled'
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ==============================================================================
 -- 14. AUTOMATIC USER PROFILE & WALLET CREATION TRIGGER
 -- ==============================================================================
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -358,6 +388,8 @@ ALTER TABLE public.conversations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.wishlists ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.saved_searches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.scheduled_tours ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.inspection_requests ENABLE ROW LEVEL SECURITY;
 
 -- Helper function: Is current user an admin?
 CREATE OR REPLACE FUNCTION public.is_admin()
@@ -467,6 +499,19 @@ ON public.saved_searches FOR ALL TO authenticated USING (auth.uid() = user_id);
 CREATE POLICY "Users and Hosts can view own scheduled tours"
 ON public.scheduled_tours FOR ALL TO authenticated 
 USING (auth.uid() = user_id OR auth.uid() = host_id OR public.is_admin());
+
+-- --- INSPECTION REQUESTS POLICIES ---
+CREATE POLICY "Anyone can submit an inspection request"
+ON public.inspection_requests FOR INSERT
+WITH CHECK (true);
+
+CREATE POLICY "Users and Admins can view own inspection requests"
+ON public.inspection_requests FOR SELECT TO authenticated
+USING (auth.uid() = user_id OR public.is_admin());
+
+CREATE POLICY "Admins can manage all inspection requests"
+ON public.inspection_requests FOR UPDATE TO authenticated
+USING (public.is_admin());
 
 -- ==============================================================================
 -- 16. ENABLE REALTIME MESSAGING FOR CHAT

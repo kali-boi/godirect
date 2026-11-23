@@ -321,10 +321,10 @@ export default function PropertyDetailModal({
                       onClose();
                       if (onScheduleTour) onScheduleTour(property);
                     }}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-teal-50 hover:bg-teal-100 text-[#018F8B] border border-[#018F8B]/30 font-bold text-xs transition-all shadow-xs"
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#018F8B]/10 hover:bg-[#018F8B]/15 text-[#018F8B] border border-[#018F8B]/25 font-semibold text-xs transition-colors"
                   >
                     <ShieldCheck className="w-4 h-4" />
-                    <span>Book Agent-Escorted Inspection (Free)</span>
+                    <span>Book Property Inspection (On-site or Live Video)</span>
                   </button>
                 </div>
 
