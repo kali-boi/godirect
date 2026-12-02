@@ -233,166 +233,104 @@ export default function App() {
             }}
           />
 
-          {/* Dedicated Properties Explorer Page View */}
-          {(activeView === 'explore' || activeView === 'properties') ? (
+          {/* Dedicated Pages: Browse All, Short-Lets, and Annual Rentals */}
+          {(activeView === 'explore' ||
+            activeView === 'properties' ||
+            activeView === 'short-lets' ||
+            activeView === 'rentals') ? (
             <PropertiesPage
+              key={activeView}
+              mode={
+                activeView === 'short-lets'
+                  ? 'short-lets'
+                  : activeView === 'rentals'
+                  ? 'rentals'
+                  : 'all'
+              }
               properties={properties}
               wishlist={wishlist}
               onToggleWishlist={handleToggleWishlist}
               onSelectProperty={setSelectedProperty}
+              onOpenChatWithHost={(prop) => {
+                setActiveChatProperty(prop);
+                setIsChatOpen(true);
+              }}
               onScheduleTour={(prop) => {
                 setTourProperty(prop);
                 setIsTourModalOpen(true);
               }}
-              initialStayType={stayTypeFilter}
-              onReturnToHome={() => setActiveView('public')}
             />
           ) : (
             <>
-              {/* Hero Section */}
+              {/* Hero */}
               {activeView !== 'wishlist' && (
-                <>
-                  <HeroSearch
-                    searchQuery={searchQuery}
-                    setSearchQuery={setSearchQuery}
-                    stayTypeFilter={stayTypeFilter}
-                    setStayTypeFilter={setStayTypeFilter}
-                    onPerformSearch={() => {
-                      const el = document.getElementById('properties-grid');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    onOpenVideoTour={() => setIsVideoTourOpen(true)}
-                  />
-
-                  {/* 1. Social Proof Stats Bar */}
-                  <StatsBar />
-
-                  {/* 2. Feature Showcase Grid ("Your primary home...") */}
-                  <FeatureGrid
-                    onExploreClick={() => {
-                      const el = document.getElementById('properties-grid');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                  />
-
-                  {/* 3. Best Value Map Interactive Section */}
-                  <BestValueMapSection
-                    onExploreClick={() => {
-                      const el = document.getElementById('properties-grid');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    onSelectProperty={setSelectedProperty}
-                    properties={properties}
-                  />
-                </>
+                <HeroSearch
+                  searchQuery={searchQuery}
+                  setSearchQuery={setSearchQuery}
+                  stayTypeFilter={stayTypeFilter}
+                  setStayTypeFilter={setStayTypeFilter}
+                  onPerformSearch={() => {
+                    const el = document.getElementById('properties-grid');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                />
               )}
 
               {/* Main Content Container */}
               <main className="flex-1">
                 
-                {/* ─── 1. MARKETPLACE SECTION HEADER & SEGMENT SELECTOR (PLACED ABOVE FILTER BAR) ─── */}
-                <div id="properties-grid" className="container pt-12 pb-2">
+                {/* Marketplace Section Header */}
+                <div id="properties-grid" className="container pt-10 pb-2">
                   
                   {/* Wishlist Header Banner */}
                   {activeView === 'wishlist' ? (
-                    <div className="mb-8">
+                    <div className="mb-6">
                       <div className="flex items-center gap-3">
-                        <Heart className="w-8 h-8 text-red-500 fill-red-500" />
-                        <h1 className="text-3xl font-extrabold text-[var(--text-primary)]">
-                          Your Saved Properties ({filteredProperties.length})
+                        <Heart className="w-7 h-7 text-red-500 fill-red-500" />
+                        <h1 className="text-2xl sm:text-3xl font-bold text-[#122525]">
+                          Saved properties ({filteredProperties.length})
                         </h1>
                       </div>
-                      <p className="text-sm text-[var(--text-secondary)] mt-1">
-                        Access your saved luxury penthouses, short-lets, and rental residences anytime.
+                      <p className="text-sm text-neutral-600 mt-1">
+                        Properties you bookmarked to inspect or book later.
                       </p>
                     </div>
                   ) : (
-                    /* Sub-Section Navigation Header */
-                    <div className="mb-4 space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                        <div>
-                          <h2 className="text-2xl sm:text-3xl font-bold text-[#122525] tracking-tight">
-                            {stayTypeFilter === 'short-let'
-                              ? 'Short-let apartments & homes'
-                              : stayTypeFilter === 'rentals'
-                              ? 'Direct annual rentals'
-                              : 'Latest verified listings'}
-                          </h2>
-                          <p className="text-sm text-neutral-600 mt-1">
-                            {stayTypeFilter === 'short-let'
-                              ? 'Daily and weekly stays with 24-hour check-in escrow.'
-                              : stayTypeFilter === 'rentals'
-                              ? 'Annual leases directly from property owners with 0% agency fee.'
-                              : 'Browse short-lets and annual leases directly from verified landlords.'}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveView('explore');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#018F8B] hover:text-[#017774] transition-colors self-start sm:self-auto"
-                        >
-                          <span>See all properties</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </button>
+                    <div className="mb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                      <div>
+                        <h2 className="text-2xl sm:text-3xl font-bold text-[#122525] tracking-tight">
+                          {stayTypeFilter === 'short-let'
+                            ? 'Short-lets'
+                            : stayTypeFilter === 'rentals'
+                            ? 'Annual rentals'
+                            : 'Available properties'}
+                        </h2>
+                        <p className="text-sm text-neutral-600 mt-0.5">
+                          {stayTypeFilter === 'short-let'
+                            ? 'Verified daily and weekly stays with 24-hour check-in escrow.'
+                            : stayTypeFilter === 'rentals'
+                            ? 'Direct leases from verified landlords with 0% agency fee.'
+                            : 'Direct listings from verified owners across Nigeria.'}
+                        </p>
                       </div>
 
-                      {/* 3-Way Sub-Section Switcher */}
-                      <div className="flex flex-wrap items-center gap-2 pt-1 pb-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setStayTypeFilter('all');
-                            setSelectedCategory('all');
-                          }}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
-                            stayTypeFilter === 'all'
-                              ? 'bg-[#122525] text-white border-[#122525]'
-                              : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-300'
-                          }`}
-                        >
-                          All ({properties.length})
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setStayTypeFilter('short-let');
-                            setSelectedCategory('all');
-                          }}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
-                            stayTypeFilter === 'short-let'
-                              ? 'bg-[#018F8B] text-white border-[#018F8B]'
-                              : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-300'
-                          }`}
-                        >
-                          Short-lets ({properties.filter(p => p.isShortLet).length})
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setStayTypeFilter('rentals');
-                            setSelectedCategory('all');
-                          }}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
-                            stayTypeFilter === 'rentals'
-                              ? 'bg-[#122525] text-white border-[#122525]'
-                              : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-300'
-                          }`}
-                        >
-                          Annual rentals ({properties.filter(p => !p.isShortLet).length})
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveView('explore');
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#018F8B] hover:text-[#017774] transition-colors self-start sm:self-auto"
+                      >
+                        <span>View all &amp; filter</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
                     </div>
                   )}
 
                 </div>
 
-                {/* ─── 2. CATEGORY & FILTER BAR (PLACED DIRECTLY BELOW MARKETPLACE HEADER) ─── */}
+                {/* Single Clean Category & Filter Bar */}
                 {activeView !== 'wishlist' && (
                   <FilterBar
                     selectedCategory={selectedCategory}
@@ -478,7 +416,7 @@ export default function App() {
 
                 </div>
 
-                {/* 4. Frequently Asked Questions (FAQ) Section */}
+                {/* Common Questions & Landlord CTA */}
                 {activeView !== 'wishlist' && (
                   <FAQSection onOpenHostPortal={() => setIsHostPortalOpen(true)} />
                 )}

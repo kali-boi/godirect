@@ -1,344 +1,370 @@
 import React, { useState } from 'react';
-import { 
-  X, 
-  Star, 
-  MapPin, 
-  Bed, 
-  Bath, 
-  Maximize2, 
-  ShieldCheck, 
-  MessageSquare, 
-  Calendar, 
-  Check, 
+import {
+  X,
+  MapPin,
+  Bed,
+  Bath,
+  Maximize2,
+  ShieldCheck,
+  MessageSquare,
+  Calendar,
+  Check,
   Heart,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   Info,
   Film
 } from 'lucide-react';
 
-export default function PropertyDetailModal({ 
-  property, 
-  onClose, 
-  onOpenChatWithHost, 
+export default function PropertyDetailModal({
+  property,
+  onClose,
+  onOpenChatWithHost,
   onStartBooking,
   isWishlisted,
   onToggleWishlist,
   onOpenVideoTour,
   onScheduleTour
 }) {
-  if (!property) return null;
-
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [stayNights, setStayNights] = useState(3);
 
-  const images = Array.isArray(property.images) && property.images.length > 0
-    ? property.images
-    : ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80'];
+  if (!property) return null;
 
-  const rawPrice = property.price ?? (property.isShortLet ? property.pricePerNight : property.pricePerYear) ?? 0;
+  const images =
+    Array.isArray(property.images) && property.images.length > 0
+      ? property.images
+      : ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=85'];
+
+  const rawPrice =
+    property.price ?? (property.isShortLet ? property.pricePerNight : property.pricePerYear) ?? 0;
   const nightlyRate = Number(rawPrice);
   const currencySymbol = property.currency === 'USD' ? '$' : '₦';
   const pricePeriod = property.pricePeriod || (property.isShortLet ? 'night' : 'year');
   const totalBase = nightlyRate * (property.isShortLet ? stayNights : 1);
-  const serviceFee = Math.round(totalBase * 0.05); // low 5% direct fee vs 15%+ on other platforms
+  const serviceFee = Math.round(totalBase * 0.05);
   const grandTotal = totalBase + serviceFee;
 
-  const hostName = property.hostName || property.host?.name || 'Verified Direct Landlord';
-  const hostAvatar = property.hostAvatar || property.host?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80';
+  const hostName = property.hostName || property.host?.name || 'Verified Direct Owner';
+  const hostAvatar = property.hostAvatar || property.host?.avatar || null;
   const amenitiesList = Array.isArray(property.amenities) ? property.amenities : [];
-  const displayRating = property.rating || 5.0;
-  const displayReviewCount = property.reviewCount || property.reviewsCount || 0;
+  const isVerified = Boolean(property.isVerified || property.verifiedDirectDeed);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 overflow-y-auto bg-black/75 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-5xl bg-[var(--bg-surface)] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-[var(--border-medium)] max-h-[95dvh] sm:max-h-[90vh] flex flex-col">
-        
-        {/* Sticky Header Bar */}
-        <div className="sticky top-0 z-20 flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 bg-[var(--glass-bg)] backdrop-blur-md border-b border-[var(--border-light)]">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <span className="badge-gold shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5" /> Verified
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 overflow-y-auto bg-black/70 backdrop-blur-xs animate-fade-in">
+      <div className="relative w-full max-w-5xl bg-white rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl border border-neutral-200 max-h-[95dvh] sm:max-h-[92vh] flex flex-col">
+        {/* Sticky Top Bar */}
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 bg-white/95 backdrop-blur-md border-b border-neutral-200">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
+                property.isShortLet ? 'bg-[#018F8B] text-white' : 'bg-[#122525] text-white'
+              }`}
+            >
+              {property.isShortLet ? 'Short-let' : 'Annual lease'}
             </span>
-            <span className="hidden sm:inline text-xs text-[var(--text-muted)] font-mono truncate">ID: {property.id}</span>
+            {isVerified && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#018F8B] truncate">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Direct owner verified</span>
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {onOpenVideoTour && (
+              <button
+                type="button"
+                onClick={onOpenVideoTour}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 hover:border-[#122525] text-[#122525] text-xs font-semibold transition-colors"
+              >
+                <Film className="w-3.5 h-3.5 text-[#018F8B]" />
+                <span className="hidden sm:inline">Video walkthrough</span>
+                <span className="sm:hidden">Video</span>
+              </button>
+            )}
             <button
-              onClick={onOpenVideoTour}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--teal-blue)] text-white text-xs font-bold transition-all hover:brightness-110 shadow-sm"
-            >
-              <Film className="w-3.5 h-3.5 text-[var(--mellow-gold)]" />
-              <span className="hidden sm:inline">Watch 4K Tour</span>
-              <span className="sm:hidden">Tour</span>
-            </button>
-            <button 
-              onClick={() => onToggleWishlist(property)}
-              className="p-2 sm:p-2.5 rounded-full bg-[var(--bg-elevated)] hover:bg-red-50 text-[var(--text-secondary)] hover:text-red-500 transition-colors"
+              type="button"
+              onClick={() => onToggleWishlist && onToggleWishlist(property)}
+              className="p-2 rounded-lg border border-neutral-200 hover:border-neutral-300 text-neutral-700 transition-colors"
               aria-label="Save property"
             >
-              <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`} />
+              <Heart
+                className={`w-4 h-4 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`}
+              />
             </button>
-            <button 
+            <button
+              type="button"
               onClick={onClose}
-              className="p-2 sm:p-2.5 rounded-full bg-[var(--bg-elevated)] hover:bg-[var(--border-light)] text-[var(--text-primary)] transition-colors"
-              aria-label="Close modal"
+              className="p-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-[#122525] transition-colors"
+              aria-label="Close details"
             >
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Modal Scrollable Body */}
-        <div className="overflow-y-auto p-4 sm:p-6 space-y-6 sm:space-y-8">
-          
-          {/* Main Title & Address */}
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--teal-blue)] uppercase tracking-wider mb-1">
-              <MapPin className="w-4 h-4" />
-              <span>{property.address || property.location}</span>
-            </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-[var(--text-primary)]">
-              {property.title}
-            </h2>
-          </div>
-
-          {/* Photo Gallery Main Showcase */}
+        {/* Scrollable Body */}
+        <div className="overflow-y-auto p-4 sm:p-6 space-y-6">
+          {/* Editorial Photo Gallery: Mosaic on desktop when 3+ photos, clean carousel on mobile */}
           <div className="space-y-3">
-            <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-gray-900 shadow-md">
-              <img 
-                src={images[activeImageIndex] || images[0]} 
-                alt={property.title || 'Property'} 
+            {images.length >= 3 ? (
+              <div className="hidden md:grid grid-cols-12 gap-2.5 h-[360px] rounded-xl overflow-hidden">
+                <div className="col-span-7 relative bg-neutral-100 overflow-hidden">
+                  <img
+                    src={images[activeImageIndex] || images[0]}
+                    alt={property.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="col-span-5 grid grid-cols-2 gap-2.5">
+                  {images.slice(0, 4).map((img, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveImageIndex(idx)}
+                      className={`relative overflow-hidden bg-neutral-100 transition-opacity ${
+                        activeImageIndex === idx ? 'ring-2 ring-inset ring-[#018F8B]' : 'opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      <img src={img} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {/* Mobile (or < 3 photos on desktop) Main Photo Carousel */}
+            <div
+              className={`relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-neutral-100 ${
+                images.length >= 3 ? 'md:hidden' : ''
+              }`}
+            >
+              <img
+                src={images[activeImageIndex] || images[0]}
+                alt={property.title || 'Property'}
                 className="w-full h-full object-cover"
               />
               {images.length > 1 && (
                 <>
-                  <button 
-                    onClick={() => setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-sm hover:bg-black/80"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length)
+                    }
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#122525] flex items-center justify-center shadow-sm"
+                    aria-label="Previous photo"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => setActiveImageIndex((prev) => (prev + 1) % images.length)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-sm hover:bg-black/80"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#122525] flex items-center justify-center shadow-sm"
+                    aria-label="Next photo"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
+                  <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-black/65 text-white text-[11px] font-medium">
+                    {activeImageIndex + 1} / {images.length}
+                  </div>
                 </>
               )}
-
-              {/* Video Tour Badge Overlay */}
-              <button
-                onClick={onOpenVideoTour}
-                className="absolute bottom-4 right-4 flex items-center gap-2 px-4 py-2 rounded-full bg-black/70 hover:bg-black/90 text-white text-xs font-bold backdrop-blur-md border border-amber-500/40 shadow-lg transition-transform hover:scale-105"
-              >
-                <Film className="w-4 h-4 text-[var(--mellow-gold)] animate-pulse" />
-                <span>Play Virtual Walkthrough</span>
-              </button>
             </div>
-
-            {/* Thumbnails */}
-            {images.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-1">
-                {images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveImageIndex(idx)}
-                    className={`relative w-24 h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${
-                      activeImageIndex === idx ? 'border-[var(--teal-blue)] scale-105' : 'border-transparent opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={img} alt="thumbnail" className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
-          {/* Grid Layout: Left Details, Right Booking Calculator */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            {/* Left Column (Specs, Description, Host, Amenities) */}
+          {/* 2-Column Content & Action Rail */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            {/* Left Details Column */}
             <div className="lg:col-span-7 space-y-6">
-              
-              {/* Quick Key Specs Bar */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-light)] text-center">
-                <div>
-                  <Bed className="w-5 h-5 mx-auto text-[var(--teal-blue)] mb-1" />
-                  <div className="text-xs text-[var(--text-muted)]">Bedrooms</div>
-                  <div className="font-bold text-sm text-[var(--text-primary)]">{property.beds || 0} Beds</div>
+              {/* Price, Title & Specs Summary */}
+              <div className="space-y-2 pb-5 border-b border-neutral-200">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="text-2xl sm:text-3xl font-bold text-[#122525] tracking-tight">
+                    {currencySymbol}
+                    {nightlyRate.toLocaleString()}
+                    <span className="text-sm font-normal text-neutral-500"> /{pricePeriod}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm text-neutral-700 font-medium">
+                    <span className="inline-flex items-center gap-1">
+                      <Bed className="w-4 h-4 text-neutral-400" />
+                      <strong className="font-semibold text-[#122525]">{property.beds || 0}</strong> bd
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Bath className="w-4 h-4 text-neutral-400" />
+                      <strong className="font-semibold text-[#122525]">{property.baths || 0}</strong> ba
+                    </span>
+                    {Number(property.sqft) > 0 && (
+                      <span className="inline-flex items-center gap-1">
+                        <Maximize2 className="w-4 h-4 text-neutral-400" />
+                        <strong className="font-semibold text-[#122525]">
+                          {Number(property.sqft).toLocaleString()}
+                        </strong>{' '}
+                        sqft
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <Bath className="w-5 h-5 mx-auto text-[var(--teal-blue)] mb-1" />
-                  <div className="text-xs text-[var(--text-muted)]">Bathrooms</div>
-                  <div className="font-bold text-sm text-[var(--text-primary)]">{property.baths || 0} Baths</div>
-                </div>
-                <div>
-                  <Maximize2 className="w-5 h-5 mx-auto text-[var(--teal-blue)] mb-1" />
-                  <div className="text-xs text-[var(--text-muted)]">Area</div>
-                  <div className="font-bold text-sm text-[var(--text-primary)]">{property.sqft || 0} sqft</div>
-                </div>
-                <div>
-                  <Star className="w-5 h-5 mx-auto text-[var(--mellow-gold)] mb-1 fill-[var(--mellow-gold)]" />
-                  <div className="text-xs text-[var(--text-muted)]">Rating</div>
-                  <div className="font-bold text-sm text-[var(--text-primary)]">{displayRating} ({displayReviewCount})</div>
-                </div>
-              </div>
 
-              {/* Description */}
-              <div>
-                <h3 className="text-lg font-bold text-[var(--text-primary)] mb-2">About this Property</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {property.description || 'No description provided.'}
+                <h2 className="text-lg sm:text-xl font-bold text-[#122525]">
+                  {property.title}
+                </h2>
+                <p className="text-xs sm:text-sm text-neutral-500 flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-neutral-400 shrink-0" />
+                  <span>{property.address || property.location}</span>
                 </p>
               </div>
 
-              {/* Landlord / Host Profile Card */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[var(--bg-elevated)] to-[var(--bg-surface)] border border-[var(--border-medium)] space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <img 
-                      src={hostAvatar} 
-                      alt={hostName} 
-                      className="w-12 h-12 rounded-full object-cover border-2 border-[var(--teal-blue)]"
-                    />
-                    <div>
-                      <h4 className="font-bold text-base text-[var(--text-primary)]">{hostName}</h4>
-                      <p className="text-xs text-[var(--text-muted)]">Verified Direct Owner</p>
-                    </div>
-                  </div>
-                  <span className="badge-gold">Verified Owner</span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 text-xs text-[var(--text-secondary)] pt-2 border-t border-[var(--border-light)]">
-                  <div>Response Rate: <strong className="text-[var(--text-primary)]">100%</strong></div>
-                  <div>Response Time: <strong className="text-[var(--text-primary)]">&lt; 15 mins</strong></div>
-                </div>
-
-                <button
-                  onClick={() => {
-                    onClose();
-                    onOpenChatWithHost(property);
-                  }}
-                  className="btn-primary w-full py-3 text-sm justify-center shadow-md"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>Chat Directly with Landlord</span>
-                </button>
+              {/* Overview */}
+              <div className="space-y-2">
+                <h3 className="text-base font-bold text-[#122525]">Overview</h3>
+                <p className="text-sm text-neutral-600 leading-relaxed">
+                  {property.description || 'No description provided for this listing.'}
+                </p>
               </div>
 
-              {/* Amenities Grid */}
+              {/* Amenities */}
               {amenitiesList.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-bold text-[var(--text-primary)] mb-3">Property Amenities</h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div className="space-y-3">
+                  <h3 className="text-base font-bold text-[#122525]">Amenities &amp; Features</h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {amenitiesList.map((amenity, idx) => (
-                      <div key={idx} className="flex items-center gap-2 p-2.5 rounded-xl bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)]">
-                        <Check className="w-4 h-4 text-[var(--teal-blue)] shrink-0" />
-                        <span>{amenity}</span>
+                      <div
+                        key={idx}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200/80 text-xs font-medium text-[#122525]"
+                      >
+                        <Check className="w-3.5 h-3.5 text-[#018F8B] shrink-0" />
+                        <span className="truncate">{amenity}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
 
-            </div>
-
-            {/* Right Column (Booking Widget) */}
-            <div className="lg:col-span-5">
-              <div className="lg:sticky lg:top-20 p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-[var(--bg-card)] border border-[var(--border-medium)] shadow-xl space-y-5 sm:space-y-6">
-                
-                <div className="flex items-baseline justify-between">
-                  <div>
-                    <span className="text-3xl font-extrabold text-[var(--text-primary)]">{currencySymbol}{nightlyRate.toLocaleString()}</span>
-                    <span className="text-sm text-[var(--text-muted)]"> /{pricePeriod}</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-xs font-bold text-[var(--mellow-gold)]">
-                    <Star className="w-4 h-4 fill-[var(--mellow-gold)]" />
-                    <span>{displayRating}</span>
+              {/* Direct Owner Card */}
+              <div className="p-4 sm:p-5 rounded-xl bg-neutral-50 border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  {hostAvatar ? (
+                    <img
+                      src={hostAvatar}
+                      alt={hostName}
+                      className="w-11 h-11 rounded-full object-cover border border-neutral-200 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-full bg-[#122525] text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                      {hostName[0]?.toUpperCase() || 'H'}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-[#122525] truncate">{hostName}</div>
+                    <div className="text-xs text-neutral-500">Direct property owner · 0% agency fee</div>
                   </div>
                 </div>
 
-                {/* Dates & Nights Calculator */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    if (onOpenChatWithHost) onOpenChatWithHost(property);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-300 hover:border-[#122525] bg-white text-[#122525] text-xs font-semibold transition-colors shrink-0"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>Message owner</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right Sticky Action Rail */}
+            <div className="lg:col-span-5">
+              <div className="lg:sticky lg:top-20 p-5 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-5">
                 {property.isShortLet ? (
-                  <div className="space-y-3 p-3 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-light)]">
-                    <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
-                      <span>STAY DURATION</span>
-                      <span>{stayNights} Nights</span>
+                  <div className="space-y-2.5 p-3.5 rounded-xl bg-white border border-neutral-200">
+                    <div className="flex items-center justify-between text-xs font-semibold text-neutral-600">
+                      <span>Stay duration</span>
+                      <span className="text-[#122525]">{stayNights} nights</span>
                     </div>
-                    <input 
-                      type="range" 
-                      min="1" 
-                      max="14" 
-                      value={stayNights} 
-                      onChange={(e) => setStayNights(parseInt(e.target.value))}
-                      className="w-full accent-[var(--teal-blue)]"
+                    <input
+                      type="range"
+                      min="1"
+                      max="14"
+                      value={stayNights}
+                      onChange={(e) => setStayNights(parseInt(e.target.value, 10))}
+                      className="w-full accent-[#018F8B]"
                     />
                   </div>
                 ) : (
-                  <div className="p-3 rounded-2xl bg-[var(--bg-elevated)] text-xs text-[var(--text-secondary)] flex items-center gap-2">
-                    <Info className="w-4 h-4 text-[var(--teal-blue)]" />
-                    <span>Long-Term Lease (Minimum 6 Months)</span>
+                  <div className="p-3.5 rounded-xl bg-white border border-neutral-200 text-xs text-neutral-600 flex items-center gap-2">
+                    <Info className="w-4 h-4 text-[#018F8B] shrink-0" />
+                    <span>Direct annual lease · No 10% agent commission</span>
                   </div>
                 )}
 
-                {/* Price Breakdown */}
-                <div className="space-y-2.5 text-sm text-[var(--text-secondary)] border-t border-b border-[var(--border-light)] py-4">
+                {/* Transparent Breakdown */}
+                <div className="space-y-2 text-xs sm:text-sm text-neutral-600">
                   <div className="flex justify-between">
-                    <span>{currencySymbol}{nightlyRate.toLocaleString()} × {property.isShortLet ? `${stayNights} nights` : '1 year'}</span>
-                    <span className="font-semibold text-[var(--text-primary)]">{currencySymbol}{totalBase.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="flex items-center gap-1">
-                      GoDirect Platform Fee (5%)
-                      <span className="badge-teal text-[9px] px-1 py-0">Direct Escrow</span>
+                    <span>
+                      {currencySymbol}
+                      {nightlyRate.toLocaleString()} ×{' '}
+                      {property.isShortLet ? `${stayNights} nights` : '1 year'}
                     </span>
-                    <span className="font-semibold text-[var(--text-primary)]">{currencySymbol}{serviceFee.toLocaleString()}</span>
+                    <span className="font-medium text-[#122525]">
+                      {currencySymbol}
+                      {totalBase.toLocaleString()}
+                    </span>
                   </div>
-                  <div className="flex justify-between font-extrabold text-base text-[var(--text-primary)] pt-2 border-t border-[var(--border-light)]">
-                    <span>Total Price</span>
-                    <span className="text-[var(--teal-blue)]">{currencySymbol}{grandTotal.toLocaleString()}</span>
+                  <div className="flex justify-between">
+                    <span>Escrow protection fee (5%)</span>
+                    <span className="font-medium text-[#122525]">
+                      {currencySymbol}
+                      {serviceFee.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between font-bold text-base text-[#122525] pt-2.5 border-t border-neutral-200">
+                    <span>Total</span>
+                    <span className="text-[#018F8B]">
+                      {currencySymbol}
+                      {grandTotal.toLocaleString()}
+                    </span>
                   </div>
                 </div>
 
-                {/* Action Buttons */}
-                <div className="space-y-2">
+                {/* Primary & Inspection Actions */}
+                <div className="space-y-2.5">
                   <button
+                    type="button"
                     onClick={() => {
                       onClose();
-                      onStartBooking(property, { stayNights, totalBase, serviceFee, grandTotal });
+                      if (onStartBooking) {
+                        onStartBooking(property, { stayNights, totalBase, serviceFee, grandTotal });
+                      }
                     }}
-                    className="btn-gold w-full py-3.5 text-sm font-bold justify-center shadow-lg"
+                    className="w-full py-3 px-4 rounded-xl bg-[#122525] hover:bg-[#1c3737] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                   >
-                    <Calendar className="w-4 h-4" />
-                    <span>Reserve via 24h Escrow ({currencySymbol}{grandTotal.toLocaleString()})</span>
+                    <Calendar className="w-4 h-4 text-[#CC9955]" />
+                    <span>Reserve via 24h Escrow</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => {
                       onClose();
                       if (onScheduleTour) onScheduleTour(property);
                     }}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#018F8B]/10 hover:bg-[#018F8B]/15 text-[#018F8B] border border-[#018F8B]/25 font-semibold text-xs transition-colors"
+                    className="w-full py-3 px-4 rounded-xl bg-[#018F8B] hover:bg-[#017774] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                   >
                     <ShieldCheck className="w-4 h-4" />
-                    <span>Book Property Inspection (On-site or Live Video)</span>
+                    <span>Book Inspection (On-site or Live Video)</span>
                   </button>
                 </div>
 
-                <p className="text-center text-xs text-[var(--text-muted)] font-medium">
-                  Direct payment protection • GoDirect Field Agent Escort on all physical tours
+                <p className="text-center text-[11px] text-neutral-500">
+                  Funds stay in escrow until 24 hours after check-in.
                 </p>
-
               </div>
             </div>
-
           </div>
-
         </div>
-
       </div>
     </div>
   );

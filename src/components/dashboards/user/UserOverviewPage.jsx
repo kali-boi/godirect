@@ -1,145 +1,250 @@
 import React from 'react';
-import { Heart, Home, Eye, MessageSquare, Calendar, ChevronRight, Bookmark } from 'lucide-react';
+import {
+  Heart,
+  BookOpen,
+  Calendar,
+  ChevronRight,
+  ArrowRight,
+  Lock,
+  ShieldCheck,
+  Search
+} from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 
-export default function UserOverviewPage({ 
-  wishlistProperties = [], 
-  onSelectProperty, 
-  setActiveNav, 
-  onReturnToPublic 
+export default function UserOverviewPage({
+  wishlistProperties = [],
+  bookingsCount = 0,
+  inspections = [],
+  onSelectProperty,
+  setActiveNav,
+  onReturnToPublic
 }) {
   const { user, profile } = useAuth();
-  const displayName = user?.user_metadata?.full_name || profile?.full_name || user?.email?.split('@')[0] || 'Guest';
+  const displayName =
+    user?.user_metadata?.full_name?.split(' ')[0] ||
+    profile?.full_name?.split(' ')[0] ||
+    user?.email?.split('@')[0] ||
+    'there';
 
-  const recentActivities = [];
+  const summaryCards = [
+    {
+      label: 'Active bookings',
+      value: bookingsCount,
+      hint: 'Confirmed short-lets & leases',
+      icon: BookOpen,
+      nav: 'bookings'
+    },
+    {
+      label: 'Inspections',
+      value: inspections.length,
+      hint: 'On-site & live video walkthroughs',
+      icon: Calendar,
+      nav: 'appointments'
+    },
+    {
+      label: 'Saved homes',
+      value: wishlistProperties.length,
+      hint: 'Properties you bookmarked',
+      icon: Heart,
+      nav: 'saved'
+    }
+  ];
 
   return (
-    <div className="space-y-8 animate-fade-in font-['Host_Grotesk']">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          Welcome back, {displayName}
-        </h1>
-        <p className="text-xs text-slate-500 mt-1">
-          Track your reservations, escrow payments, saved properties, and host inquiries.
-        </p>
+    <div className="space-y-8">
+      {/* Greeting Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#122525] tracking-tight">
+            Hi, {displayName}
+          </h1>
+          <p className="text-sm text-neutral-600 mt-1">
+            Manage your bookings, scheduled inspections, and saved homes in one place.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onReturnToPublic}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#122525] hover:bg-[#1c3737] text-white text-sm font-medium transition-colors self-start sm:self-auto shrink-0"
+        >
+          <Search className="w-4 h-4" />
+          <span>Browse homes</span>
+        </button>
       </div>
 
-      {/* 5-COLUMN METRIC CARDS ROW */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        
-        <div onClick={() => setActiveNav('saved')} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-slate-400 transition-all cursor-pointer space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">Saved Properties</span>
-            <Heart className="w-4 h-4 text-rose-500" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">{wishlistProperties.length}</div>
-          <p className="text-[11px] text-slate-400 font-medium">Properties you've saved</p>
-        </div>
-
-        <div onClick={() => setActiveNav('bookings')} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-slate-400 transition-all cursor-pointer space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">Active Bookings</span>
-            <Home className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">0</div>
-          <p className="text-[11px] text-slate-400 font-medium">Upcoming verified stays</p>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">Property Views</span>
-            <Eye className="w-4 h-4 text-slate-500" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">{wishlistProperties.length > 0 ? wishlistProperties.length : 0}</div>
-          <p className="text-[11px] text-slate-400 font-medium">Properties explored</p>
-        </div>
-
-        <div onClick={() => setActiveNav('messages')} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-slate-400 transition-all cursor-pointer space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">Inquiries Sent</span>
-            <MessageSquare className="w-4 h-4 text-slate-500" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">0</div>
-          <p className="text-[11px] text-slate-400 font-medium">Inquiries you've sent</p>
-        </div>
-
-        <div onClick={() => setActiveNav('appointments')} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-slate-400 transition-all cursor-pointer space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">Scheduled Tours</span>
-            <Calendar className="w-4 h-4 text-slate-500" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">0</div>
-          <p className="text-[11px] text-slate-400 font-medium">Scheduled property tours</p>
-        </div>
-
+      {/* 3 Clean Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {summaryCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.label}
+              type="button"
+              onClick={() => setActiveNav(card.nav)}
+              className="bg-white p-5 rounded-xl border border-neutral-200 hover:border-neutral-300 hover:shadow-xs transition-all text-left space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-neutral-600">{card.label}</span>
+                <Icon className="w-4 h-4 text-[#018F8B]" />
+              </div>
+              <div className="text-3xl font-bold text-[#122525] tracking-tight">
+                {card.value}
+              </div>
+              <p className="text-xs text-neutral-500">{card.hint}</p>
+            </button>
+          );
+        })}
       </div>
 
-      {/* TWO-COLUMN LOWER CONTENT GRID */}
+      {/* Quick Shortcuts */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => setActiveNav('escrow')}
+          className="flex items-center justify-between p-4 rounded-xl bg-white border border-neutral-200 hover:border-neutral-300 text-left transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-[#018F8B]/10 text-[#018F8B] flex items-center justify-center shrink-0">
+              <Lock className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-[#122525]">Escrow &amp; payments</div>
+              <div className="text-xs text-neutral-500">Track 24-hour check-in protection</div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveNav('verification')}
+          className="flex items-center justify-between p-4 rounded-xl bg-white border border-neutral-200 hover:border-neutral-300 text-left transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-[#122525]/8 text-[#122525] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-[#122525]">ID verification</div>
+              <div className="text-xs text-neutral-500">Speed up landlord approvals</div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+        </button>
+      </div>
+
+      {/* Two-Column Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Left Block: Saved Properties */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="font-extrabold text-lg text-slate-900">Saved Properties</h3>
-            <button onClick={() => setActiveNav('saved')} className="text-xs font-bold text-slate-500 hover:text-slate-900">
-              View All
+        {/* Saved Homes */}
+        <div className="lg:col-span-7 bg-white rounded-xl p-5 sm:p-6 border border-neutral-200 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+            <h2 className="font-semibold text-base text-[#122525]">Saved homes</h2>
+            <button
+              type="button"
+              onClick={() => setActiveNav('saved')}
+              className="text-xs font-semibold text-[#018F8B] hover:text-[#017774]"
+            >
+              View all
             </button>
           </div>
 
-          <div className="space-y-4">
-            {wishlistProperties.length > 0 ? (
-              wishlistProperties.map((prop) => (
-                <div key={prop.id} className="flex items-center gap-4 p-3 rounded-xl border border-slate-100 hover:border-slate-300 transition-all cursor-pointer" onClick={() => onSelectProperty(prop)}>
-                  <img src={prop.images?.[0] || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=300&q=80'} alt={prop.title} className="w-16 h-16 rounded-xl object-cover" />
-                  <div className="flex-1">
-                    <h4 className="font-extrabold text-sm text-slate-900">{prop.title}</h4>
-                    <p className="text-xs text-slate-400 mt-0.5">{prop.location || 'Saved Property'}</p>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
-                </div>
-              ))
-            ) : (
-              <div className="p-8 text-center text-xs text-slate-400 space-y-3">
-                <Bookmark className="w-6 h-6 text-slate-300 mx-auto" />
-                <p>No saved properties yet. Heart any listing on the marketplace to save it here.</p>
-                <button onClick={onReturnToPublic} className="px-4 py-2 rounded-xl bg-[#0B2545] text-white text-xs font-bold">
-                  Browse Properties
-                </button>
-              </div>
-            )}
-          </div>
+          {wishlistProperties.length > 0 ? (
+            <div className="divide-y divide-neutral-100">
+              {wishlistProperties.slice(0, 4).map((prop) => {
+                const rawPrice =
+                  prop.price ?? (prop.isShortLet ? prop.pricePerNight : prop.pricePerYear) ?? 0;
+                const period = prop.isShortLet ? 'night' : 'year';
+                return (
+                  <button
+                    key={prop.id}
+                    type="button"
+                    onClick={() => onSelectProperty(prop)}
+                    className="w-full py-3 first:pt-0 last:pb-0 flex items-center gap-3.5 text-left hover:bg-neutral-50 -mx-2 px-2 rounded-lg transition-colors"
+                  >
+                    <img
+                      src={
+                        prop.images?.[0] ||
+                        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=300&q=80'
+                      }
+                      alt={prop.title}
+                      className="w-16 h-14 rounded-lg object-cover shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-sm text-[#122525] truncate">
+                        {prop.title}
+                      </div>
+                      <div className="text-xs text-neutral-500 truncate mt-0.5">
+                        {prop.location}
+                      </div>
+                      <div className="text-xs font-semibold text-[#018F8B] mt-0.5">
+                        ₦{Number(rawPrice).toLocaleString()} / {period}
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="py-10 text-center space-y-3">
+              <p className="text-sm text-neutral-500">
+                No saved homes yet. Tap the heart on any property to keep it here.
+              </p>
+              <button
+                type="button"
+                onClick={onReturnToPublic}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#018F8B] hover:text-[#017774]"
+              >
+                <span>Explore listings</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Right Block: Recent Activity */}
-        <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-5">
-          <div className="border-b border-slate-100 pb-3">
-            <h3 className="font-extrabold text-lg text-slate-900">Recent Activity</h3>
+        {/* Upcoming Inspections */}
+        <div className="lg:col-span-5 bg-white rounded-xl p-5 sm:p-6 border border-neutral-200 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+            <h2 className="font-semibold text-base text-[#122525]">Upcoming inspections</h2>
+            <button
+              type="button"
+              onClick={() => setActiveNav('appointments')}
+              className="text-xs font-semibold text-[#018F8B] hover:text-[#017774]"
+            >
+              View all
+            </button>
           </div>
 
-          <div className="space-y-4">
-            {recentActivities.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400">
-                No recent activity recorded. Your inquiries, viewing tours, and bookings will appear here.
-              </div>
-            ) : (
-              recentActivities.map((act) => (
-                <div key={act.id} className="flex items-start justify-between gap-3 text-xs">
-                  <div className="space-y-0.5">
-                    <h5 className="font-bold text-slate-900">{act.title}</h5>
-                    <p className="text-slate-500 font-medium">{act.subtitle}</p>
-                    <span className="text-[10px] text-slate-400">{act.time}</span>
+          {inspections.length > 0 ? (
+            <div className="divide-y divide-neutral-100">
+              {inspections.slice(0, 4).map((item) => (
+                <div key={item.id} className="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-sm font-semibold text-[#122525] truncate">
+                      {item.propertyName}
+                    </div>
+                    <div className="text-xs text-neutral-500">
+                      {item.date} · {item.time}
+                    </div>
+                    <div className="text-xs text-neutral-400">{item.formatLabel}</div>
                   </div>
-                  <span className="text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0">
-                    {act.status}
+                  <span className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 text-xs font-medium capitalize shrink-0">
+                    {item.status}
                   </span>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-10 text-center space-y-2">
+              <p className="text-sm text-neutral-500">No inspections scheduled yet.</p>
+              <p className="text-xs text-neutral-400">
+                Open any listing and tap Inspect to book an on-site or live video walkthrough.
+              </p>
+            </div>
+          )}
         </div>
-
       </div>
-
     </div>
   );
 }

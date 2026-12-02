@@ -1,77 +1,70 @@
 import React, { useState } from 'react';
-import { Users, Star, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Users, ShieldCheck } from 'lucide-react';
 
 export default function LandlordGuestsPage() {
-  const [filter, setFilter] = useState('all');
-  const [guests, setGuests] = useState([]);
-
-  const trustColors = { Excellent: 'text-emerald-600 bg-emerald-50', Good: 'text-blue-600 bg-blue-50', Fair: 'text-amber-600 bg-amber-50' };
+  const [guests] = useState([]);
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-black text-slate-900">Guest Management</h2>
-        <p className="text-xs text-slate-500 mt-1">Full guest history, trust scores, verified status, and lifetime spend across all your properties.</p>
+        <h2 className="text-2xl font-bold text-[#122525] tracking-tight">Guests</h2>
+        <p className="text-sm text-neutral-600 mt-0.5">
+          History of verified guests and tenants who have booked your properties.
+        </p>
       </div>
 
-      {/* Summary */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          { label: 'Total Guests Hosted', value: guests.length, icon: Users, color: 'text-slate-900' },
-          { label: 'Repeat Guests', value: guests.filter(g => g.staysCount > 1).length, icon: ShieldCheck, color: 'text-emerald-600' },
-          { label: 'Avg Guest Trust Score', value: guests.length > 0 ? '100%' : 'N/A', icon: Star, color: 'text-amber-500' }
-        ].map((s, i) => {
-          const Icon = s.icon;
-          return (
-            <div key={i} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500">{s.label}</span>
-                <Icon className={`w-4 h-4 ${s.color}`} />
-              </div>
-              <div className={`text-2xl font-black ${s.color}`}>{s.value}</div>
-            </div>
-          );
-        })}
+          { label: 'Total guests', value: guests.length },
+          { label: 'Repeat guests', value: guests.filter((g) => g.staysCount > 1).length },
+          { label: 'Verified IDs', value: guests.filter((g) => g.verified).length }
+        ].map((s, i) => (
+          <div key={i} className="bg-white p-5 rounded-xl border border-neutral-200 space-y-1">
+            <span className="text-xs font-medium text-neutral-500">{s.label}</span>
+            <div className="text-2xl font-bold text-[#122525]">{s.value}</div>
+          </div>
+        ))}
       </div>
 
-      {/* Guests List */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         {guests.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-xs text-slate-400">
-            No guest history recorded yet. Verified guests who reserve your listings will appear here.
+          <div className="bg-white rounded-xl border border-neutral-200 p-12 text-center space-y-2">
+            <Users className="w-7 h-7 text-neutral-300 mx-auto" />
+            <p className="text-sm font-semibold text-[#122525]">No guests yet</p>
+            <p className="text-xs text-neutral-500">
+              Verified guests who book your listings will appear here.
+            </p>
           </div>
         ) : (
           guests.map((g) => (
-            <div key={g.id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <img src={g.avatar} alt={g.name} className="w-12 h-12 rounded-full object-cover" />
-                <div>
+            <div
+              key={g.id}
+              className="bg-white p-4 sm:p-5 rounded-xl border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <img src={g.avatar} alt={g.name} className="w-11 h-11 rounded-full object-cover shrink-0" />
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h4 className="font-extrabold text-sm text-slate-900">{g.name}</h4>
+                    <h4 className="font-semibold text-sm text-[#122525] truncate">{g.name}</h4>
                     {g.verified && (
-                      <span className="flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        <ShieldCheck className="w-3 h-3" /> Verified
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#018F8B]">
+                        <ShieldCheck className="w-3.5 h-3.5" /> Verified
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500">{g.country} • {g.staysCount} stays • Last Stay: {g.lastStay}</p>
+                  <p className="text-xs text-neutral-500">
+                    {g.staysCount} stays · Last stay: {g.lastStay}
+                  </p>
                 </div>
               </div>
-
-              <div className="flex items-center gap-6 text-right">
-                <div>
-                  <span className="text-sm font-black text-slate-900 block">{g.totalSpent}</span>
-                  <span className="text-[10px] text-slate-400">Lifetime Paid</span>
-                </div>
-                <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${trustColors[g.trustScore] || 'text-slate-600 bg-slate-100'}`}>
-                  {g.trustScore} Trust
-                </span>
+              <div className="sm:text-right">
+                <span className="text-sm font-bold text-[#122525] block">{g.totalSpent}</span>
+                <span className="text-xs text-neutral-400">Total paid</span>
               </div>
             </div>
           ))
         )}
       </div>
-
     </div>
   );
 }

@@ -1,153 +1,156 @@
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Clock, MessageSquare, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ShieldCheck, Plus } from 'lucide-react';
 
 export default function UserDisputePage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ booking: '', type: '', description: '' });
   const [disputes, setDisputes] = useState([]);
 
-  const handleSubmit = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
     if (!form.booking || !form.type || !form.description) return;
     const newDispute = {
-      id: `dsp-${Date.now()}`,
+      id: `DSP-${Date.now().toString().slice(-6)}`,
       booking: form.booking,
       type: form.type,
       description: form.description,
       submittedDate: 'Today',
-      status: 'open',
-      resolution: null,
-      adminNote: null
+      status: 'open'
     };
     setDisputes([newDispute, ...disputes]);
     setShowForm(false);
     setForm({ booking: '', type: '', description: '' });
   };
 
-  const statusColors = {
-    open: 'bg-rose-50 text-rose-800 border-rose-200',
-    under_review: 'bg-amber-50 text-amber-800 border-amber-200',
-    resolved: 'bg-emerald-50 text-emerald-800 border-emerald-200'
-  };
-
   return (
-    <div className="space-y-6 animate-fade-in font-['Host_Grotesk']">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-black text-slate-900">Dispute & Resolution Center</h2>
-          <p className="text-xs text-slate-500 mt-1">Raise and track claims against landlords. Escrow funds are frozen in the vault until any dispute is formally resolved.</p>
+          <h2 className="text-2xl font-bold text-[#122525] tracking-tight">Disputes</h2>
+          <p className="text-sm text-neutral-600 mt-0.5">
+            Report an issue within 24 hours of check-in to pause escrow release.
+          </p>
         </div>
         {!showForm && (
-          <button onClick={() => setShowForm(true)}
-            className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
-            + File a Claim
+          <button
+            type="button"
+            onClick={() => setShowForm(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#122525] hover:bg-[#1c3737] text-white text-xs font-semibold transition-colors self-start sm:self-auto shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Open a dispute</span>
           </button>
         )}
       </div>
 
-      {/* How disputes work */}
-      <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-900 space-y-1">
-        <div className="flex items-center gap-1.5 font-bold">
-          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-          <span>24-Hour Stay Escrow Protection</span>
-        </div>
-        <p className="text-rose-800 leading-relaxed pl-5">
-          If a property does not match its listing, or has critical power/amenity failure, file a dispute within 24 hours of check-in.
-          GoDirect freezes the escrow payout to the landlord and our dispute resolution team mediates within 4 hours.
+      {/* Info Banner */}
+      <div className="bg-neutral-100/80 border border-neutral-200 rounded-xl p-4 flex items-start gap-3 text-xs text-neutral-700">
+        <AlertCircle className="w-4 h-4 text-[#018F8B] shrink-0 mt-0.5" />
+        <p className="leading-relaxed">
+          If a property doesn&apos;t match its listing or has critical power/water issues on arrival, file a claim within 24 hours of check-in. Escrow funds remain held until our team resolves it.
         </p>
       </div>
 
-      {/* Raise dispute form */}
+      {/* Form */}
       {showForm && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm animate-fade-in">
-          <h3 className="font-extrabold text-sm text-slate-900">File a Formal Dispute</h3>
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white rounded-xl border border-neutral-200 p-5 sm:p-6 space-y-4"
+        >
+          <h3 className="font-semibold text-base text-[#122525]">File a dispute</h3>
 
-          <div className="space-y-3 text-xs">
+          <div className="space-y-3 text-sm">
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Select Booking Reference</label>
+              <label className="text-xs font-semibold text-neutral-700 block mb-1">
+                Booking reference
+              </label>
               <input
                 type="text"
-                placeholder="e.g. BKG-101 (Ikoyi Penthouse)"
+                required
+                placeholder="e.g. BKG-482910"
                 value={form.booking}
-                onChange={e => setForm({ ...form, booking: e.target.value })}
-                className="w-full p-3 rounded-xl border border-slate-200 outline-none focus:border-[#018F8B]"
+                onChange={(e) => setForm({ ...form, booking: e.target.value })}
+                className="w-full h-10 px-3 rounded-lg border border-neutral-200 bg-neutral-50 focus:bg-white focus:border-[#018F8B] text-sm outline-none"
               />
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Dispute Reason</label>
+              <label className="text-xs font-semibold text-neutral-700 block mb-1">Reason</label>
               <select
+                required
                 value={form.type}
-                onChange={e => setForm({ ...form, type: e.target.value })}
-                className="w-full p-3 rounded-xl border border-slate-200 outline-none bg-white focus:border-[#018F8B]">
+                onChange={(e) => setForm({ ...form, type: e.target.value })}
+                className="w-full h-10 px-3 rounded-lg border border-neutral-200 bg-neutral-50 focus:bg-white focus:border-[#018F8B] text-sm outline-none"
+              >
                 <option value="">Select a reason...</option>
-                <option value="Property Misrepresentation">Property Misrepresentation (Photos / Amenities inaccurate)</option>
-                <option value="Power / Utility Outage">Power / Generator / Water failure</option>
-                <option value="Access / Check-in Denied">Access / Check-in Denied by Host</option>
-                <option value="Security / Safety Concern">Security / Safety Concern</option>
-                <option value="Unauthorized Charge">Unauthorized Charge / Double Billing</option>
+                <option value="Property Misrepresentation">Property does not match listing</option>
+                <option value="Power / Utility Outage">Power, generator, or water failure</option>
+                <option value="Access / Check-in Denied">Check-in or access issue</option>
+                <option value="Billing Issue">Billing or unauthorized charge</option>
               </select>
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Detailed Description of Issue</label>
+              <label className="text-xs font-semibold text-neutral-700 block mb-1">Details</label>
               <textarea
                 rows={4}
+                required
                 value={form.description}
-                onChange={e => setForm({ ...form, description: e.target.value })}
-                placeholder="Provide specific details about what went wrong..."
-                className="w-full p-3 rounded-xl border border-slate-200 outline-none focus:border-[#018F8B] resize-none"
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                placeholder="Describe what happened..."
+                className="w-full p-3 rounded-lg border border-neutral-200 bg-neutral-50 focus:bg-white focus:border-[#018F8B] text-sm outline-none resize-none"
               />
             </div>
 
-            <div className="flex gap-2 justify-end pt-2">
-              <button onClick={() => setShowForm(false)} className="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-600">
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="px-4 py-2 rounded-lg border border-neutral-200 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+              >
                 Cancel
               </button>
-              <button onClick={handleSubmit} className="px-5 py-2 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-700">
-                Submit Claim
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-lg bg-[#122525] hover:bg-[#1c3737] text-white text-xs font-semibold"
+              >
+                Submit dispute
               </button>
             </div>
           </div>
-        </div>
+        </form>
       )}
 
-      {/* Disputes list */}
-      <div className="space-y-4">
+      {/* List */}
+      <div className="space-y-3">
         {disputes.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-xs text-slate-400 space-y-2">
-            <ShieldCheck className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-            <p className="font-bold text-slate-700">No Active Disputes Filed</p>
-            <p>All your stays and escrow deposits are operating safely under GoDirect 24-Hour Stay Escrow.</p>
+          <div className="bg-white rounded-xl border border-neutral-200 p-12 text-center space-y-2">
+            <ShieldCheck className="w-7 h-7 text-[#018F8B] mx-auto" />
+            <p className="text-sm font-semibold text-[#122525]">No open disputes</p>
+            <p className="text-xs text-neutral-500">
+              All of your bookings are in good standing.
+            </p>
           </div>
         ) : (
           disputes.map((d) => (
-            <div key={d.id} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
-              <div className="flex items-start justify-between gap-4">
+            <div key={d.id} className="bg-white rounded-xl border border-neutral-200 p-5 space-y-3">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-mono text-slate-400">#{d.id} • {d.submittedDate}</span>
-                  <h4 className="font-extrabold text-sm text-slate-900 mt-0.5">{d.type}</h4>
-                  <p className="text-xs text-slate-500 font-bold">{d.booking}</p>
+                  <span className="text-xs font-mono text-neutral-400">
+                    {d.id} · {d.submittedDate}
+                  </span>
+                  <h4 className="font-semibold text-sm text-[#122525] mt-0.5">{d.type}</h4>
+                  <p className="text-xs text-neutral-500">Booking: {d.booking}</p>
                 </div>
-                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${statusColors[d.status]}`}>
-                  {d.status.replace('_', ' ')}
+                <span className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 capitalize">
+                  {d.status}
                 </span>
               </div>
-
-              <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">
-                "{d.description}"
-              </p>
-
-              {d.resolution && (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
-                  <span className="font-bold text-emerald-900 block">Resolution Outcome:</span>
-                  <p className="text-emerald-800">{d.resolution}</p>
-                </div>
-              )}
+              <p className="text-sm text-neutral-600 leading-relaxed">{d.description}</p>
             </div>
           ))
         )}
       </div>
-
     </div>
   );
 }

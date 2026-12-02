@@ -76,7 +76,7 @@ export default function Navbar({
             type="button"
             onClick={() => {
               setActiveView('short-lets');
-              scrollToGrid();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
               activeView === 'short-lets'
@@ -90,7 +90,7 @@ export default function Navbar({
             type="button"
             onClick={() => {
               setActiveView('rentals');
-              scrollToGrid();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
               activeView === 'rentals'
@@ -291,7 +291,7 @@ export default function Navbar({
             onClick={() => {
               setActiveView('short-lets');
               setMobileMenuOpen(false);
-              scrollToGrid();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className="w-full px-3 py-2.5 rounded-lg text-left text-sm font-medium text-neutral-800 hover:bg-neutral-100"
           >
@@ -302,7 +302,7 @@ export default function Navbar({
             onClick={() => {
               setActiveView('rentals');
               setMobileMenuOpen(false);
-              scrollToGrid();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className="w-full px-3 py-2.5 rounded-lg text-left text-sm font-medium text-neutral-800 hover:bg-neutral-100"
           >

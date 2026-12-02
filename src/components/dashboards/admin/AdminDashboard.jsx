@@ -13,7 +13,13 @@ import AdminRefundsPage from './pages/AdminRefundsPage';
 import AdminRegionsPage from './pages/AdminRegionsPage';
 import AdminPromotionsPage from './pages/AdminPromotionsPage';
 import UserProfileSettingsPage from '../common/UserProfileSettingsPage';
-import { getAllProfiles, getAllEscrows, getAdminPlatformStats } from '../../../services/supabaseService';
+import {
+  getAllProfiles,
+  getAllEscrows,
+  getAdminPlatformStats,
+  getAllInspectionRequests,
+  updateInspectionRequestStatus
+} from '../../../services/supabaseService';
 import { supabase } from '../../../lib/supabaseClient';
 import { Search, Ban, Eye, Check, X, Edit2, ToggleLeft, ToggleRight, Save, RefreshCw } from 'lucide-react';
 
@@ -28,6 +34,7 @@ export default function AdminDashboard({
   // Live state from Supabase
   const [userDirectory, setUserDirectory] = useState([]);
   const [escrowRecords, setEscrowRecords] = useState([]);
+  const [inspectionRequests, setInspectionRequests] = useState([]);
   const [platformStats, setPlatformStats] = useState({
     totalUsers: 0,
     verifiedListings: properties.length,
@@ -42,13 +49,15 @@ export default function AdminDashboard({
   const loadAdminData = async () => {
     setIsLoadingData(true);
     try {
-      const [users, escrows, stats] = await Promise.all([
+      const [users, escrows, stats, inspections] = await Promise.all([
         getAllProfiles(),
         getAllEscrows(),
-        getAdminPlatformStats()
+        getAdminPlatformStats(),
+        getAllInspectionRequests()
       ]);
       setUserDirectory(users || []);
       setEscrowRecords(escrows || []);
+      setInspectionRequests(inspections || []);
       setPlatformStats(stats || {
         totalUsers: (users || []).length,
         verifiedListings: properties.length,
@@ -149,26 +158,33 @@ export default function AdminDashboard({
     setTimeout(() => setSettingsSaved(false), 2500);
   };
 
-  const notificationsList = [
-    { id: 'ann-1', title: 'System Maintenance Scheduled', body: 'GoDirect will undergo routine maintenance on 30 Aug 2026 from 02:00–04:00 UTC.', sentTo: 'All Users', date: '23 Aug 2026', status: 'scheduled' },
-    { id: 'ann-2', title: 'New Feature: Escrow Dispute Portal', body: 'Guests and hosts can now raise escrow disputes directly from their dashboards.', sentTo: 'All Users', date: '20 Aug 2026', status: 'sent' }
-  ];
+  const notificationsList = [];
+
+  const pendingInspectionsCount = inspectionRequests.filter((r) => r.status === 'pending').length;
+
+  const handleUpdateInspection = async (id, status) => {
+    await updateInspectionRequestStatus(id, { status });
+    setInspectionRequests((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, status } : r))
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-['Host_Grotesk'] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#122525] flex flex-col md:flex-row">
       
       {/* SIDEBAR */}
       <AdminSidebar 
         activeNav={activeNav} 
         setActiveNav={setActiveNav} 
         pendingVerificationsCount={pendingCount} 
+        pendingInspectionsCount={pendingInspectionsCount}
         propertiesCount={properties.length} 
         onReturnToPublic={onReturnToPublic}
         onSelectPortal={onSelectPortal} 
       />
 
       {/* MAIN CONTENT */}
-      <div className="flex-1 min-w-0 flex flex-col min-h-screen overflow-y-auto">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
         
         {/* HEADER — desktop only (mobile uses sidebar top bar) */}
         <div className="hidden md:block">
@@ -183,19 +199,89 @@ export default function AdminDashboard({
         </div>
 
         {/* PAGE BODY — pt-20 on mobile clears the fixed top bar across all < md widths */}
-        <main className="px-4 sm:px-6 lg:px-8 pb-6 lg:pb-8 pt-20 md:pt-6 lg:pt-8 space-y-6 max-w-7xl mx-auto w-full">
+        <main className="px-4 sm:px-6 lg:px-8 pb-8 pt-20 md:pt-6 lg:pt-8 space-y-6 max-w-6xl mx-auto w-full">
           
           {/* OVERVIEW */}
           {activeNav === 'dashboard' && (
             <AdminOverviewPage 
               properties={properties} 
               verifications={verifications} 
+              inspectionRequests={inspectionRequests}
               usersCount={platformStats.totalUsers || userDirectory.length}
               totalGMV={platformStats.totalGMV || 0}
-              recentActivities={[]}
               handleApprove={handleApprove} 
-              setActiveNav={setActiveNav} 
+              setActiveNav={setActiveNav}
             />
+          )}
+
+          {/* INSPECTIONS QUEUE */}
+          {activeNav === 'inspections' && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-bold text-[#122525] tracking-tight">Inspection requests</h2>
+                <p className="text-sm text-neutral-600 mt-0.5">
+                  Assign field inspectors and track in-person or live video walkthroughs.
+                </p>
+              </div>
+
+              {inspectionRequests.length === 0 ? (
+                <div className="bg-white rounded-xl border border-neutral-200 p-12 text-center text-sm text-neutral-500">
+                  No property inspection requests yet.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {inspectionRequests.map((req) => (
+                    <div
+                      key={req.id}
+                      className="p-4 sm:p-5 rounded-xl bg-white border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-mono font-semibold text-[#122525]">
+                            {req.request_code}
+                          </span>
+                          <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#018F8B]/10 text-[#018F8B] capitalize">
+                            {req.status}
+                          </span>
+                          <span className="text-xs text-neutral-500">
+                            {req.service_tier === 'live_video_walkthrough'
+                              ? 'Live video & photo'
+                              : 'In-person walkthrough'}
+                          </span>
+                        </div>
+                        <h4 className="font-semibold text-sm text-[#122525] truncate">
+                          {req.properties?.title || req.external_property_address || 'Property Inspection'}
+                        </h4>
+                        <p className="text-xs text-neutral-500">
+                          {req.client_name} · {req.client_phone} · {req.preferred_date} ({req.preferred_time})
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {req.status === 'pending' && (
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateInspection(req.id, 'confirmed')}
+                            className="px-3.5 py-2 rounded-lg bg-[#018F8B] hover:bg-[#017774] text-white text-xs font-semibold"
+                          >
+                            Confirm
+                          </button>
+                        )}
+                        {req.status !== 'completed' && (
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateInspection(req.id, 'completed')}
+                            className="px-3.5 py-2 rounded-lg bg-[#122525] hover:bg-[#1c3737] text-white text-xs font-semibold"
+                          >
+                            Mark completed
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
 
           {/* ANALYTICS */}
@@ -405,17 +491,19 @@ export default function AdminDashboard({
                     escrowRecords.map(e => {
                       const meta = escrowStatusMeta[e.status] || escrowStatusMeta.vaulted;
                       return (
-                        <div key={e.id} className="grid grid-cols-12 gap-3 px-6 py-4 items-center hover:bg-slate-50/60 transition-colors">
-                          <div className="col-span-3">
-                            <p className="text-xs font-mono font-bold text-[#0B2545]">{e.id}</p>
-                            <p className="text-[10px] text-slate-400">{e.booking}</p>
+                        <div key={e.id} className="flex flex-col md:grid md:grid-cols-12 gap-2 md:gap-3 px-4 sm:px-6 py-4 md:items-center hover:bg-neutral-50 transition-colors">
+                          <div className="md:col-span-3 min-w-0">
+                            <p className="text-xs font-mono font-semibold text-[#122525] truncate">{e.id}</p>
+                            <p className="text-[11px] text-neutral-400">{e.booking}</p>
                           </div>
-                          <div className="col-span-3 text-xs text-slate-700 font-medium truncate">{e.property}</div>
-                          <div className="col-span-2 text-xs text-slate-500 truncate">{e.guest}</div>
-                          <div className="col-span-2 text-xs font-black text-slate-900">₦{Number(e.amount || 0).toLocaleString()}</div>
-                          <div className="col-span-1 text-xs text-slate-400">{e.age}</div>
-                          <div className="col-span-1 flex justify-end">
-                            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${meta.className}`}>{meta.label}</span>
+                          <div className="md:col-span-3 text-xs text-neutral-700 font-medium truncate">{e.property}</div>
+                          <div className="md:col-span-2 text-xs text-neutral-500 truncate">{e.guest}</div>
+                          <div className="flex items-center justify-between md:contents pt-1 md:pt-0">
+                            <div className="md:col-span-2 text-xs font-bold text-[#122525]">₦{Number(e.amount || 0).toLocaleString()}</div>
+                            <div className="md:col-span-1 text-xs text-neutral-400">{e.age}</div>
+                            <div className="md:col-span-1 flex md:justify-end">
+                              <span className={`text-[10px] font-medium px-2 py-0.5 rounded-md border whitespace-nowrap ${meta.className}`}>{meta.label}</span>
+                            </div>
                           </div>
                         </div>
                       );
@@ -443,8 +531,8 @@ export default function AdminDashboard({
                   <h2 className="text-2xl font-black text-slate-900">Platform Announcements</h2>
                   <p className="text-xs text-slate-500 mt-1">Broadcast system-wide notices or SMS/Email alerts to users and hosts.</p>
                 </div>
-                <button className="px-4 py-2 rounded-xl bg-[#0B2545] text-white text-xs font-bold">
-                  + New Announcement
+                <button className="px-4 py-2 rounded-lg bg-[#122525] hover:bg-[#1c3737] text-white text-xs font-semibold shrink-0">
+                  + New announcement
                 </button>
               </div>
               <div className="space-y-4">
@@ -563,9 +651,9 @@ export default function AdminDashboard({
 
               <button
                 onClick={handleSaveSettings}
-                className="px-6 py-2.5 rounded-xl bg-[#0B2545] text-white text-xs font-bold hover:bg-[#122525] transition-all"
+                className="px-5 py-2.5 rounded-lg bg-[#122525] text-white text-xs font-semibold hover:bg-[#1c3737] transition-colors"
               >
-                Save All Settings
+                Save settings
               </button>
             </div>
           )}

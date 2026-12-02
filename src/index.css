@@ -33,11 +33,7 @@
     --glass-border: rgba(18, 37, 37, 0.1);
     --glass-backdrop: blur(16px);
 
-    /* Radius & Transitions */
-    --radius-sm: 8px;
-    --radius-md: 14px;
-    --radius-lg: 24px;
-    --radius-full: 9999px;
+    /* Transitions */
     --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -103,27 +99,36 @@
   button {
     font-family: var(--font-main);
     cursor: pointer;
-    outline: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--teal-blue);
+    outline-offset: 2px;
   }
 
   input,
   select,
   textarea {
     font-family: var(--font-main);
-    outline: none;
   }
 }
 
 /* Custom Components */
-.container {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-@media (min-width: 640px) {
+@layer components {
   .container {
-    padding: 0 24px;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .container {
+      padding-inline: 24px;
+    }
   }
 }
 

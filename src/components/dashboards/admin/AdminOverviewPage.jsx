@@ -1,147 +1,170 @@
 import React from 'react';
-import { DollarSign, Building2, ShieldCheck, Users, BarChart3 } from 'lucide-react';
+import { DollarSign, Building2, ShieldCheck, Users } from 'lucide-react';
 
-export default function AdminOverviewPage({ 
-  properties = [], 
-  verifications = [], 
+export default function AdminOverviewPage({
+  properties = [],
+  verifications = [],
+  inspectionRequests = [],
   usersCount = 0,
   totalGMV = 0,
-  recentActivities = [],
-  handleApprove, 
-  setActiveNav 
+  handleApprove,
+  setActiveNav
 }) {
-  const pendingCount = verifications.filter(v => v.status === 'pending' || v.verificationStatus === 'pending').length;
+  const pendingCount = verifications.filter(
+    (v) => v.status === 'pending' || v.verificationStatus === 'pending'
+  ).length;
+
+  const kpis = [
+    {
+      label: 'Platform GMV',
+      value: `₦${Number(totalGMV || 0).toLocaleString()}`,
+      hint: 'Total escrow volume',
+      icon: DollarSign,
+      nav: 'escrow'
+    },
+    {
+      label: 'Active listings',
+      value: properties.length,
+      hint: 'Published properties',
+      icon: Building2,
+      nav: 'listings'
+    },
+    {
+      label: 'Pending deeds',
+      value: pendingCount,
+      hint: 'Awaiting verification',
+      icon: ShieldCheck,
+      nav: 'verifications'
+    },
+    {
+      label: 'Total users',
+      value: usersCount,
+      hint: 'Registered accounts',
+      icon: Users,
+      nav: 'users'
+    }
+  ];
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-          Welcome back, admin
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#122525] tracking-tight">
+          Admin overview
         </h1>
-        <p className="text-xs text-slate-500 mt-1">Real-time marketplace oversight and compliance control.</p>
+        <p className="text-sm text-neutral-600 mt-1">
+          Marketplace oversight, title deed reviews, and inspection dispatch.
+        </p>
       </div>
 
-      {/* 5-COLUMN METRIC CARDS */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">Platform GMV</span>
-            <DollarSign className="w-4 h-4 text-slate-500" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">₦{Number(totalGMV || 0).toLocaleString()}</div>
-          <p className="text-[11px] text-slate-400 font-medium">Gross marketplace value</p>
-        </div>
-
-        <div onClick={() => setActiveNav('listings')} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-slate-400 transition-all cursor-pointer space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">Verified Listings</span>
-            <Building2 className="w-4 h-4 text-slate-500" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">{properties.length}</div>
-          <p className="text-[11px] text-slate-400 font-medium">Verified active properties</p>
-        </div>
-
-        <div onClick={() => setActiveNav('verifications')} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-slate-400 transition-all cursor-pointer space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">Pending Deeds</span>
-            <ShieldCheck className="w-4 h-4 text-slate-500" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">{pendingCount}</div>
-          <p className="text-[11px] text-slate-400 font-medium">Deed claims queue</p>
-        </div>
-
-        <div onClick={() => setActiveNav('users')} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-slate-400 transition-all cursor-pointer space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">Total Users</span>
-            <Users className="w-4 h-4 text-slate-500" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">{usersCount}</div>
-          <p className="text-[11px] text-slate-400 font-medium">Registered platform users</p>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">System Uptime</span>
-            <BarChart3 className="w-4 h-4 text-slate-500" />
-          </div>
-          <div className="text-3xl font-black text-slate-900">100%</div>
-          <p className="text-[11px] text-slate-400 font-medium">Platform availability</p>
-        </div>
+      {/* 4 Clean KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpis.map((k) => {
+          const Icon = k.icon;
+          return (
+            <button
+              key={k.label}
+              type="button"
+              onClick={() => setActiveNav(k.nav)}
+              className="bg-white p-5 rounded-xl border border-neutral-200 hover:border-neutral-300 transition-colors text-left space-y-2.5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-neutral-500">{k.label}</span>
+                <Icon className="w-4 h-4 text-[#018F8B]" />
+              </div>
+              <div className="text-2xl font-bold text-[#122525] tracking-tight truncate">
+                {k.value}
+              </div>
+              <p className="text-xs text-neutral-400">{k.hint}</p>
+            </button>
+          );
+        })}
       </div>
 
-      {/* TWO COLUMN LOWER CONTENT */}
+      {/* Two-Column Operational Queues */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="font-extrabold text-lg text-slate-900">Pending Title Deed Verifications</h3>
-            <span className="text-xs font-bold text-slate-400 font-mono">Queue: {pendingCount}</span>
+        {/* Pending Deed Verifications */}
+        <div className="lg:col-span-7 bg-white rounded-xl p-5 sm:p-6 border border-neutral-200 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+            <h2 className="font-semibold text-base text-[#122525]">Pending deed verifications</h2>
+            <button
+              type="button"
+              onClick={() => setActiveNav('verifications')}
+              className="text-xs font-semibold text-[#018F8B] hover:text-[#017774]"
+            >
+              View queue ({pendingCount})
+            </button>
           </div>
 
-          <div className="space-y-4">
-            {verifications.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                All property deeds are verified. No pending reviews in queue.
-              </div>
-            ) : (
-              verifications.map((v) => (
-                <div key={v.id} className="p-4 rounded-xl border border-slate-100 hover:border-slate-300 transition-all space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <div>
-                      <h4 className="font-extrabold text-sm text-slate-900">{v.landlordName || v.hostName || 'Landlord'}</h4>
-                      <p className="text-slate-400">{v.propertyTitle || v.title}</p>
-                    </div>
-                    <span className="font-mono text-[11px] text-slate-400">#{v.id}</span>
+          {verifications.length === 0 ? (
+            <div className="py-10 text-center text-sm text-neutral-500">
+              All property deeds are verified. No pending reviews.
+            </div>
+          ) : (
+            <div className="divide-y divide-neutral-100">
+              {verifications.slice(0, 5).map((v) => (
+                <div
+                  key={v.id}
+                  className="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-sm text-[#122525] truncate">
+                      {v.propertyTitle || v.title}
+                    </h4>
+                    <p className="text-xs text-neutral-500 truncate">
+                      {v.landlordName || 'Landlord'} · {v.docType || 'Title Deed'}
+                    </p>
                   </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                    <span className="text-slate-500">{v.docType || 'Title Deed & Government ID'}</span>
-                    {v.status === 'pending' || v.verificationStatus === 'pending' ? (
-                      <button 
-                        onClick={() => handleApprove(v.id)}
-                        className="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white font-bold hover:bg-black"
-                      >
-                        Approve Deed
-                      </button>
-                    ) : (
-                      <span className="text-emerald-600 font-bold">✓ Verified</span>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleApprove(v.id)}
+                    className="px-3.5 py-2 rounded-lg bg-[#122525] hover:bg-[#1c3737] text-white text-xs font-semibold shrink-0 self-start sm:self-auto"
+                  >
+                    Approve deed
+                  </button>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-5">
-          <div className="border-b border-slate-100 pb-3">
-            <h3 className="font-extrabold text-lg text-slate-900">Recent Activity</h3>
+        {/* Recent Inspection Requests */}
+        <div className="lg:col-span-5 bg-white rounded-xl p-5 sm:p-6 border border-neutral-200 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+            <h2 className="font-semibold text-base text-[#122525]">Inspection requests</h2>
+            <button
+              type="button"
+              onClick={() => setActiveNav('inspections')}
+              className="text-xs font-semibold text-[#018F8B] hover:text-[#017774]"
+            >
+              Manage ({inspectionRequests.length})
+            </button>
           </div>
 
-          <div className="space-y-4">
-            {recentActivities.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                No recent activity logged yet. Actions will appear here.
-              </div>
-            ) : (
-              recentActivities.map((act) => (
-                <div key={act.id} className="flex items-start justify-between gap-3 text-xs">
-                  <div className="space-y-0.5">
-                    <h5 className="font-bold text-slate-900">{act.title}</h5>
-                    <p className="text-slate-500 font-medium">{act.subtitle}</p>
-                    <span className="text-[10px] text-slate-400">{act.time}</span>
+          {inspectionRequests.length === 0 ? (
+            <div className="py-10 text-center text-sm text-neutral-500">
+              No inspection requests yet.
+            </div>
+          ) : (
+            <div className="divide-y divide-neutral-100">
+              {inspectionRequests.slice(0, 5).map((req) => (
+                <div key={req.id} className="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#122525] truncate">
+                      {req.properties?.title || req.external_property_address || 'Property Inspection'}
+                    </div>
+                    <div className="text-xs text-neutral-500">
+                      {req.client_name} · {req.preferred_date}
+                    </div>
                   </div>
-                  <span className="text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0">
-                    {act.status}
+                  <span className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 text-xs font-medium capitalize shrink-0">
+                    {req.status}
                   </span>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
-
       </div>
-
     </div>
   );
 }
