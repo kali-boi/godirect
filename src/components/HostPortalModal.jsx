@@ -68,6 +68,10 @@ export default function HostPortalModal({
       'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'
     ],
     customImageUrl: '',
+    tour3dUrl: '',
+    tour360Scenes: [],
+    newSceneName: '',
+    newSceneUrl: '',
     // Step 4: Deed & Payout Bank
     deedType: 'Certificate of Occupancy (C of O)',
     deedDocumentName: '',
@@ -247,6 +251,8 @@ export default function HostPortalModal({
       maxGuests: formData.isShortLet ? Number(formData.maxGuests) : Number(formData.beds) * 2,
       sqft: Number(formData.sqft),
       images: formData.images.length > 0 ? formData.images : ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80'],
+      tour3dUrl: formData.tour3dUrl?.trim() || null,
+      tour360Scenes: formData.tour360Scenes || [],
       description: formData.description || `Exquisite verified property located in prime ${formData.neighborhood}. Features 24/7 power, treated water, smart security, and 0% agency fees.`,
       amenities: formData.amenities,
       minNights: formData.isShortLet ? Number(formData.minNights) : 365,
@@ -771,6 +777,139 @@ export default function HostPortalModal({
                     ))}
                   </div>
                 )}
+              </div>
+
+              {/* Multi-Room 360° Panorama Walkthrough Builder */}
+              <div className="space-y-3 pt-3 border-t border-slate-200">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-extrabold text-slate-800 uppercase tracking-wider block">
+                    360° Room Panoramas (Walkthrough)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData({
+                        ...formData,
+                        tour360Scenes: [
+                          {
+                            id: 'room-1',
+                            name: 'Living Room',
+                            imageUrl: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lebombo.jpg'
+                          },
+                          {
+                            id: 'room-2',
+                            name: 'Main Lounge',
+                            imageUrl: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lythwood_lounge.jpg'
+                          },
+                          {
+                            id: 'room-3',
+                            name: 'Dining & Suite',
+                            imageUrl: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/anniversary_lounge.jpg'
+                          }
+                        ]
+                      })
+                    }
+                    className="text-[11px] font-bold text-[#018F8B] hover:underline"
+                  >
+                    Load 3-room 360° demo
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Room name (e.g. Living Room)"
+                    value={formData.newSceneName}
+                    onChange={(e) => setFormData({ ...formData, newSceneName: e.target.value })}
+                    className="sm:col-span-4 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#018F8B]"
+                  />
+                  <input
+                    type="url"
+                    placeholder="360° equirectangular photo URL..."
+                    value={formData.newSceneUrl}
+                    onChange={(e) => setFormData({ ...formData, newSceneUrl: e.target.value })}
+                    className="sm:col-span-6 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#018F8B]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!formData.newSceneUrl.trim()) return;
+                      setFormData({
+                        ...formData,
+                        tour360Scenes: [
+                          ...formData.tour360Scenes,
+                          {
+                            id: `room-${Date.now()}`,
+                            name: formData.newSceneName.trim() || `Room ${formData.tour360Scenes.length + 1}`,
+                            imageUrl: formData.newSceneUrl.trim()
+                          }
+                        ],
+                        newSceneName: '',
+                        newSceneUrl: ''
+                      });
+                    }}
+                    className="sm:col-span-2 px-3 py-2 rounded-xl bg-[#122525] text-white text-xs font-bold hover:bg-[#1c3737]"
+                  >
+                    Add
+                  </button>
+                </div>
+
+                {formData.tour360Scenes.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {formData.tour360Scenes.map((scene, idx) => (
+                      <span
+                        key={scene.id || idx}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#018F8B]/10 text-[#122525] text-xs font-semibold"
+                      >
+                        <span>{scene.name}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormData({
+                              ...formData,
+                              tour360Scenes: formData.tour360Scenes.filter((_, i) => i !== idx)
+                            })
+                          }
+                          className="text-neutral-500 hover:text-red-600"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Optional 3D Walkthrough Tour Link (Matterport / Kuula / 360°) */}
+              <div className="space-y-1.5 pt-2 border-t border-slate-200">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-extrabold text-slate-800 uppercase tracking-wider block">
+                    3D Walkthrough URL (Optional)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData({
+                        ...formData,
+                        tour3dUrl:
+                          'https://my.matterport.com/show/?m=BRHLpn3H8NA&play=1&qs=1&title=0&brand=0&dh=1&mls=1'
+                      })
+                    }
+                    className="text-[11px] font-bold text-[#018F8B] hover:underline"
+                  >
+                    Use sample 3D tour
+                  </button>
+                </div>
+                <input
+                  type="url"
+                  placeholder="https://my.matterport.com/show/?m=... or Kuula 360° embed link"
+                  value={formData.tour3dUrl}
+                  onChange={(e) => setFormData({ ...formData, tour3dUrl: e.target.value })}
+                  className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 outline-none focus:border-[#018F8B]"
+                />
+                <p className="text-[11px] text-slate-500">
+                  Paste a Matterport, Kuula, or CloudPano 3D scan link for this property.
+                </p>
               </div>
 
             </div>

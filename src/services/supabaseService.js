@@ -52,6 +52,8 @@ export async function getProperties() {
         sqft: p.sqft || 0,
         amenities: p.amenities || [],
         images: imagesList,
+        tour3dUrl: p.tour_3d_url || null,
+        tour360Scenes: Array.isArray(p.tour_360_scenes) ? p.tour_360_scenes : [],
         rating: 5.0,
         reviewCount: 0,
         reviewsCount: 0,
@@ -91,6 +93,8 @@ export async function createProperty(newProperty, hostId) {
       sqft: newProperty.sqft || 0,
       amenities: newProperty.amenities || [],
       images: newProperty.images || [],
+      tour_3d_url: newProperty.tour3dUrl || null,
+      tour_360_scenes: Array.isArray(newProperty.tour360Scenes) ? newProperty.tour360Scenes : [],
       description: newProperty.description || '',
       verification_status: 'pending',
       status: 'active'

@@ -171,7 +171,7 @@ export default function PropertiesPage({
         <div className="container py-3.5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             {/* Search Input */}
-            <div className="flex-1 min-w-[220px] flex items-center gap-2 px-3 h-10 bg-neutral-50 rounded-lg border border-neutral-200 focus-within:bg-white focus-within:border-[#018F8B] transition-colors">
+            <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[220px] flex items-center gap-2 px-3 h-10 bg-neutral-50 rounded-lg border border-neutral-200 focus-within:bg-white focus-within:border-[#018F8B] transition-colors">
               <Search className="w-4 h-4 text-neutral-400 shrink-0" />
               <input
                 type="text"
