@@ -205,46 +205,57 @@ export default function UserSidebar({
       </div>
 
       {/* Mobile Clean Bottom Tab Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-neutral-200 px-2 py-1.5 flex items-center justify-around">
-        {bottomBarItems.map((item) => {
+      <nav
+        className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-neutral-200/80 shadow-[0_-4px_20px_rgba(18,37,37,0.06)] px-1 pt-1.5 grid grid-cols-5"
+        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+      >
+        {[
+          ...bottomBarItems.map((item) => ({
+            ...item,
+            isActive: activeNav === item.id,
+            onClick: () => handleNavClick(item.id)
+          })),
+          {
+            id: 'more',
+            label: 'More',
+            icon: moreOpen ? X : MoreHorizontal,
+            isActive: moreOpen || isMoreActive,
+            onClick: () => setMoreOpen(!moreOpen)
+          }
+        ].map((item) => {
           const Icon = item.icon;
-          const isActive = activeNav === item.id;
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => handleNavClick(item.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 py-1 px-2.5 rounded-lg min-w-[60px] transition-colors ${
-                isActive ? 'text-[#018F8B]' : 'text-neutral-500 hover:text-[#122525]'
-              }`}
+              onClick={item.onClick}
+              aria-current={item.isActive ? 'page' : undefined}
+              className="group flex flex-col items-center justify-center gap-1 min-h-[52px] active:scale-95 transition-transform"
             >
-              <div className="relative">
-                <Icon className="w-5 h-5" />
+              <span
+                className={`relative flex items-center justify-center w-14 h-8 transition-colors duration-200 ${
+                  item.isActive
+                    ? 'text-[#018F8B]'
+                    : 'text-neutral-500 group-hover:text-[#122525]'
+                }`}
+              >
+                <Icon className="w-[22px] h-[22px]" strokeWidth={item.isActive ? 2.25 : 1.75} />
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#122525] text-white text-[10px] font-semibold flex items-center justify-center">
+                  <span className="absolute top-0 right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E5484D] ring-2 ring-white text-white text-[10px] font-bold flex items-center justify-center">
                     {item.badge}
                   </span>
                 )}
-              </div>
-              <span className={`text-[11px] ${isActive ? 'font-semibold' : 'font-medium'}`}>
+              </span>
+              <span
+                className={`text-[11px] leading-none ${
+                  item.isActive ? 'font-semibold text-[#122525]' : 'font-medium text-neutral-500'
+                }`}
+              >
                 {item.label}
               </span>
             </button>
           );
         })}
-
-        <button
-          type="button"
-          onClick={() => setMoreOpen(!moreOpen)}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2.5 rounded-lg min-w-[60px] transition-colors ${
-            moreOpen || isMoreActive ? 'text-[#018F8B]' : 'text-neutral-500 hover:text-[#122525]'
-          }`}
-        >
-          {moreOpen ? <X className="w-5 h-5" /> : <MoreHorizontal className="w-5 h-5" />}
-          <span className={`text-[11px] ${moreOpen || isMoreActive ? 'font-semibold' : 'font-medium'}`}>
-            More
-          </span>
-        </button>
       </nav>
 
       {/* Mobile Slide-Up Sheet */}
@@ -256,7 +267,7 @@ export default function UserSidebar({
       )}
 
       <div
-        className={`md:hidden fixed bottom-16 inset-x-3 z-50 bg-white rounded-2xl shadow-xl border border-neutral-200 overflow-hidden transition-all duration-200 ${
+        className={`md:hidden fixed bottom-[80px] inset-x-3 z-50 bg-white rounded-2xl shadow-xl border border-neutral-200 overflow-hidden transition-all duration-200 ${
           moreOpen ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0 pointer-events-none'
         }`}
       >
