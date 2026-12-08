@@ -21,7 +21,7 @@ export default function AdminContentPage() {
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         {[
           { label: 'Pending Moderation', value: items.filter(i => i.status === 'pending_review').length, color: 'text-amber-600' },
           { label: 'Cleared Listings', value: items.filter(i => i.status === 'cleared').length, color: 'text-emerald-600' },

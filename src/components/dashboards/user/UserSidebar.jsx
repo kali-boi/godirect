@@ -14,8 +14,11 @@ import {
   AlertCircle,
   FileText,
   Headphones,
-  ShieldCheck
+  ShieldCheck,
+  Bell,
+  LogOut
 } from 'lucide-react';
+import { useAuth } from '../../../contexts/AuthContext';
 
 export default function UserSidebar({
   activeNav,
@@ -25,6 +28,13 @@ export default function UserSidebar({
   onReturnToPublic
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const { signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    setMoreOpen(false);
+    await signOut();
+    if (onReturnToPublic) onReturnToPublic();
+  };
 
   const bottomBarItems = [
     { id: 'dashboard', label: 'Home', icon: Home },
@@ -168,6 +178,37 @@ export default function UserSidebar({
         </div>
       </aside>
 
+      {/* Mobile Top Bar */}
+      <div className="md:hidden fixed top-0 inset-x-0 z-50 h-14 bg-white/95 backdrop-blur-md border-b border-neutral-200 px-4 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          className="flex items-center shrink-0"
+          onClick={onReturnToPublic}
+          aria-label="Back to listings"
+        >
+          <img src="/images/logo.png" alt="GoDirect" className="h-6 w-auto object-contain" />
+        </button>
+
+        <span className="text-sm font-semibold text-[#122525] truncate">
+          {activeNav === 'notifications'
+            ? 'Notifications'
+            : allItems.find((i) => i.id === activeNav)?.label || 'Overview'}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => handleNavClick('notifications')}
+          className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+            activeNav === 'notifications'
+              ? 'text-[#018F8B] bg-[#018F8B]/10'
+              : 'text-[#122525] hover:bg-neutral-100'
+          }`}
+          aria-label="Notifications"
+        >
+          <Bell className="w-5 h-5" />
+        </button>
+      </div>
+
       {/* Mobile Clean Bottom Tab Bar */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-neutral-200 px-2 py-1.5 flex items-center justify-around">
         {bottomBarItems.map((item) => {
@@ -280,6 +321,14 @@ export default function UserSidebar({
             >
               <ArrowLeft className="w-4 h-4 text-neutral-500" />
               <span>Back to listings</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign out</span>
             </button>
           </div>
         </div>

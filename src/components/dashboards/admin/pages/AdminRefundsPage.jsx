@@ -71,7 +71,7 @@ export default function AdminRefundsPage() {
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         {[
           { label: 'Pending Refund Requests', value: refunds.filter(r => r.status === 'pending' || r.status === 'refund_requested').length, color: 'text-amber-600', icon: Clock },
           { label: 'Approved & Settled', value: refunds.filter(r => r.status === 'refunded' || r.status === 'approved').length, color: 'text-emerald-600', icon: CheckCircle2 },

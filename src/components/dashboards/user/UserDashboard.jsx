@@ -105,7 +105,7 @@ export default function UserDashboard({
         </div>
 
         {/* Page Body */}
-        <main className="p-4 sm:p-6 lg:p-8 pb-24 md:pb-10 space-y-6 max-w-6xl mx-auto w-full">
+        <main className="px-4 sm:px-6 lg:px-8 pt-20 md:pt-6 lg:pt-8 pb-24 md:pb-10 space-y-6 max-w-6xl mx-auto w-full">
           {activeNav === 'dashboard' && (
             <UserOverviewPage
               wishlistProperties={wishlistProperties}

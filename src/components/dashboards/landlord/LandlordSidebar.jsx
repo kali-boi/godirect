@@ -17,8 +17,10 @@ import {
   Wrench,
   FileText,
   Receipt,
-  Wallet
+  Wallet,
+  LogOut
 } from 'lucide-react';
+import { useAuth } from '../../../contexts/AuthContext';
 
 export default function LandlordSidebar({
   activeNav,
@@ -29,6 +31,13 @@ export default function LandlordSidebar({
   onReturnToPublic
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    setMobileOpen(false);
+    await signOut();
+    if (onReturnToPublic) onReturnToPublic();
+  };
 
   const navSections = [
     {
@@ -152,6 +161,14 @@ export default function LandlordSidebar({
       >
         <ArrowLeft className="w-4 h-4 text-neutral-500" />
         <span>Back to listings</span>
+      </button>
+      <button
+        type="button"
+        onClick={handleSignOut}
+        className="md:hidden w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+      >
+        <LogOut className="w-4 h-4" />
+        <span>Sign out</span>
       </button>
     </div>
   );

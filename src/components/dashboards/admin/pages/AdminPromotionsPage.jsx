@@ -31,7 +31,7 @@ export default function AdminPromotionsPage() {
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         {[
           { label: 'Active Campaigns', value: promos.filter(p => p.status === 'active').length, color: 'text-emerald-600' },
           { label: 'Scheduled', value: promos.filter(p => p.status === 'scheduled').length, color: 'text-blue-600' },

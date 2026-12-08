@@ -22,7 +22,7 @@ export default function AdminSupportPage() {
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         {[
           { label: 'Open Tickets', value: tickets.filter(t => t.status === 'open').length, color: 'text-rose-600', icon: Clock },
           { label: 'In Progress', value: tickets.filter(t => t.status === 'in_progress').length, color: 'text-amber-600', icon: MessageSquare },

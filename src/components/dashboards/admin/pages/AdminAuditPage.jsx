@@ -30,7 +30,7 @@ export default function AdminAuditPage() {
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         {[
           { label: 'Platform Events Recorded', value: `${logs.length}` },
           { label: 'Admin Security Status', value: '100% Verified' },
