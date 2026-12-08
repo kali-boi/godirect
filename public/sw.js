@@ -1,5 +1,5 @@
 // GoDirect PWA Service Worker
-const CACHE_NAME = 'godirect-cache-v1';
+const CACHE_NAME = 'godirect-cache-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   '/android-chrome-192x192.png',
   '/android-chrome-512x512.png',
   '/apple-touch-icon.png',
+  '/maskable-512x512.png',
   '/favicon.ico'
 ];
 

@@ -5,10 +5,15 @@
   "start_url": "/",
   "id": "/",
   "display": "standalone",
-  "background_color": "#0B2545",
-  "theme_color": "#0B2545",
+  "background_color": "#122525",
+  "theme_color": "#122525",
   "orientation": "portrait",
-  "categories": ["lifestyle", "travel", "business", "finance"],
+  "categories": [
+    "lifestyle",
+    "travel",
+    "business",
+    "finance"
+  ],
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -20,7 +25,13 @@
       "src": "/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/apple-touch-icon.png",
@@ -35,21 +46,36 @@
       "short_name": "Explore",
       "description": "Browse luxury short-lets and rentals in Lagos & Abuja",
       "url": "/",
-      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/android-chrome-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "My Dashboard",
       "short_name": "Dashboard",
       "description": "View active bookings, escrows, and wallet",
       "url": "/",
-      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/android-chrome-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "List Property",
       "short_name": "List",
       "description": "List your verified property directly",
       "url": "/",
-      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/android-chrome-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
