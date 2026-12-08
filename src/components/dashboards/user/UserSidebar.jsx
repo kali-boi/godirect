@@ -45,12 +45,7 @@ export default function UserSidebar({
       icon: Calendar,
       badge: inspectionsCount > 0 ? inspectionsCount : undefined
     },
-    {
-      id: 'saved',
-      label: 'Saved',
-      icon: Heart,
-      badge: wishlistCount > 0 ? wishlistCount : undefined
-    }
+    { id: 'messages', label: 'Messages', icon: MessageSquare }
   ];
 
   const navSections = [
@@ -302,7 +297,16 @@ export default function UserSidebar({
                         }`}
                       >
                         <Icon className="w-4 h-4 shrink-0" />
-                        <span>{item.label}</span>
+                        <span className="flex-1 text-left">{item.label}</span>
+                        {item.badge !== undefined && item.badge > 0 && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${
+                              isActive ? 'bg-white/20 text-white' : 'bg-[#018F8B]/10 text-[#018F8B]'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
