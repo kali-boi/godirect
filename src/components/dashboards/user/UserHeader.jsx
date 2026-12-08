@@ -7,7 +7,8 @@ export default function UserHeader({
   setSearchQuery,
   setActiveNav,
   onReturnToPublic,
-  onSelectPortal
+  onSelectPortal,
+  onSearch
 }) {
   const { user, profile, role, signOut } = useAuth();
 
@@ -33,16 +34,22 @@ export default function UserHeader({
   return (
     <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 px-6 flex items-center justify-between gap-4">
       {/* Search */}
-      <div className="flex-1 max-w-md relative">
+      <form
+        className="flex-1 max-w-md relative"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (onSearch) onSearch(searchQuery.trim());
+        }}
+      >
         <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           type="text"
-          placeholder="Search bookings, saved homes, or inspections..."
+          placeholder="Search homes by area, city or property..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full h-10 bg-neutral-50 border border-neutral-200 rounded-lg pl-9 pr-3.5 text-sm text-[#122525] placeholder-neutral-400 focus:bg-white focus:border-[#018F8B] transition-colors outline-none"
         />
-      </div>
+      </form>
 
       {/* Right Controls */}
       <div className="flex items-center gap-2.5">

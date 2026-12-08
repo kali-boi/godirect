@@ -19,6 +19,10 @@ import {
 
 export default function UserDashboard({
   wishlistProperties = [],
+  properties = [],
+  wishlistIds = [],
+  onToggleWishlist,
+  onSearch,
   onSelectProperty,
   onOpenChatWithHost,
   onReturnToPublic,
@@ -101,6 +105,7 @@ export default function UserDashboard({
             setActiveNav={setActiveNav}
             onReturnToPublic={onReturnToPublic}
             onSelectPortal={onSelectPortal}
+            onSearch={onSearch}
           />
         </div>
 
@@ -109,6 +114,10 @@ export default function UserDashboard({
           {activeNav === 'dashboard' && (
             <UserOverviewPage
               wishlistProperties={wishlistProperties}
+              properties={properties}
+              wishlistIds={wishlistIds}
+              onToggleWishlist={onToggleWishlist}
+              onSearch={onSearch}
               bookingsCount={bookingsCount}
               inspections={appointments}
               onSelectProperty={onSelectProperty}

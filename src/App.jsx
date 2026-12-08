@@ -166,6 +166,13 @@ export default function App() {
       {currentPortal === 'user' ? (
         <UserDashboard
           wishlistProperties={wishlistPropertiesList}
+          properties={properties}
+          wishlistIds={wishlist}
+          onToggleWishlist={handleToggleWishlist}
+          onSearch={(query) => {
+            setSearchQuery(query);
+            setCurrentPortal('public');
+          }}
           onSelectProperty={setSelectedProperty}
           onOpenChatWithHost={(prop) => {
             setActiveChatProperty(prop);
