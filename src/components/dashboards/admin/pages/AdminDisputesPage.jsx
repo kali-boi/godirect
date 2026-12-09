@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, XCircle, MessageSquare, RefreshCw } from 'lucide-react';
+import AdminStatCards from '../AdminStatCards';
 import { getAllDisputes } from '../../../../services/supabaseService';
 import { supabase } from '../../../../lib/supabaseClient';
 
@@ -24,10 +25,10 @@ export default function AdminDisputesPage() {
     fetchDisputes();
   }, []);
 
-  const priorityColors = { High: 'text-red-600 bg-red-50', Medium: 'text-amber-600 bg-amber-50', Low: 'text-neutral-600 bg-neutral-100' };
+  const priorityColors = { High: 'text-red-600 bg-red-50', Medium: 'text-[#CC9955] bg-[#CC9955]/10', Low: 'text-neutral-600 bg-neutral-100' };
   const statusColors = {
     open: 'bg-red-50 text-red-800 border-red-200',
-    under_review: 'bg-amber-50 text-amber-800 border-amber-200',
+    under_review: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30',
     resolved: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20'
   };
 
@@ -66,24 +67,13 @@ export default function AdminDisputesPage() {
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        {[
-          { label: 'Open Disputes', value: disputes.filter(d => d.status === 'open').length, color: 'text-red-600', icon: AlertTriangle },
-          { label: 'Under Review', value: disputes.filter(d => d.status === 'under_review').length, color: 'text-amber-600', icon: MessageSquare },
-          { label: 'Resolved', value: disputes.filter(d => d.status === 'resolved').length, color: 'text-[#018F8B]', icon: CheckCircle2 }
-        ].map((s, i) => {
-          const Icon = s.icon;
-          return (
-            <div key={i} className="bg-white p-5 rounded-xl border border-neutral-200 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-neutral-500">{s.label}</span>
-                <Icon className={`w-4 h-4 ${s.color}`} />
-              </div>
-              <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
-            </div>
-          );
-        })}
-      </div>
+      <AdminStatCards
+        items={[
+          { label: 'Open disputes', value: disputes.filter(d => d.status === 'open').length, icon: AlertTriangle, tone: 'danger' },
+          { label: 'Under review', value: disputes.filter(d => d.status === 'under_review').length, icon: MessageSquare, tone: 'warning' },
+          { label: 'Resolved', value: disputes.filter(d => d.status === 'resolved').length, icon: CheckCircle2 }
+        ]}
+      />
 
       {/* Disputes List */}
       <div className="space-y-4">
@@ -129,7 +119,7 @@ export default function AdminDisputesPage() {
                 {d.status !== 'resolved' && (
                   <div className="flex items-center gap-2">
                     {d.status === 'open' && (
-                      <button onClick={() => escalate(d.id)} className="px-3.5 py-1.5 rounded-xl border border-amber-300 text-amber-700 text-xs font-bold">
+                      <button onClick={() => escalate(d.id)} className="px-3.5 py-1.5 rounded-xl border border-[#CC9955]/50 text-[#8A6430] text-xs font-bold">
                         Escalate
                       </button>
                     )}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, Clock, XCircle, DollarSign, Download, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Clock, XCircle, DollarSign, Download, RefreshCw, Percent, Lock } from 'lucide-react';
+import AdminStatCards from '../AdminStatCards';
 import { getAllEscrows } from '../../../../services/supabaseService';
 
 export default function AdminTransactionsPage() {
@@ -39,9 +40,9 @@ export default function AdminTransactionsPage() {
   const statusColors = {
     completed: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20',
     released: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20',
-    held: 'bg-amber-50 text-amber-800 border-amber-200',
-    inspection_active: 'bg-amber-50 text-amber-800 border-amber-200',
-    vaulted: 'bg-blue-50 text-blue-800 border-blue-200',
+    held: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30',
+    inspection_active: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30',
+    vaulted: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20',
     refunded: 'bg-red-50 text-red-800 border-red-200',
     pending: 'bg-neutral-100 text-neutral-700 border-neutral-200'
   };
@@ -49,9 +50,9 @@ export default function AdminTransactionsPage() {
   const statusIcons = {
     completed: <CheckCircle2 className="w-3.5 h-3.5 text-[#018F8B]" />,
     released: <CheckCircle2 className="w-3.5 h-3.5 text-[#018F8B]" />,
-    held: <Clock className="w-3.5 h-3.5 text-amber-600" />,
-    inspection_active: <Clock className="w-3.5 h-3.5 text-amber-600" />,
-    vaulted: <Clock className="w-3.5 h-3.5 text-blue-600" />,
+    held: <Clock className="w-3.5 h-3.5 text-[#CC9955]" />,
+    inspection_active: <Clock className="w-3.5 h-3.5 text-[#CC9955]" />,
+    vaulted: <Clock className="w-3.5 h-3.5 text-[#018F8B]" />,
     refunded: <XCircle className="w-3.5 h-3.5 text-red-500" />
   };
 
@@ -76,26 +77,15 @@ export default function AdminTransactionsPage() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        {[
-          { label: 'Total Volume', value: `₦${totalVolume.toLocaleString()}`, icon: DollarSign, color: 'text-[#122525]' },
-          { label: 'Platform Cut (5%)', value: `₦${platformCut.toLocaleString()}`, icon: CheckCircle2, color: 'text-[#018F8B]' },
-          { label: 'Currently in Escrow', value: `₦${inEscrow.toLocaleString()}`, icon: Clock, color: 'text-amber-600' },
-          { label: 'Host Payouts', value: `₦${hostPayouts.toLocaleString()}`, icon: CheckCircle2, color: 'text-[#018F8B]' },
-          { label: 'Total Refunded', value: `₦${totalRefunded.toLocaleString()}`, icon: XCircle, color: 'text-red-500' }
-        ].map((s, i) => {
-          const Icon = s.icon;
-          return (
-            <div key={i} className="bg-white p-4 rounded-xl border border-neutral-200 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-neutral-500">{s.label}</span>
-                <Icon className={`w-4 h-4 ${s.color}`} />
-              </div>
-              <div className={`text-xl font-bold ${s.color}`}>{s.value}</div>
-            </div>
-          );
-        })}
-      </div>
+      <AdminStatCards
+        items={[
+          { label: 'Total volume', value: `₦${totalVolume.toLocaleString()}`, icon: DollarSign },
+          { label: 'Platform cut (5%)', value: `₦${platformCut.toLocaleString()}`, icon: Percent },
+          { label: 'In escrow', value: `₦${inEscrow.toLocaleString()}`, icon: Lock, tone: 'warning' },
+          { label: 'Host payouts', value: `₦${hostPayouts.toLocaleString()}`, icon: CheckCircle2 },
+          { label: 'Refunded', value: `₦${totalRefunded.toLocaleString()}`, icon: XCircle, tone: 'danger' }
+        ]}
+      />
 
       {/* Filter Pills */}
       <div className="flex items-center gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -114,7 +104,7 @@ export default function AdminTransactionsPage() {
 
       {/* Transactions Table */}
       <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
-        <div className="grid grid-cols-12 gap-4 px-4 sm:px-6 py-3 border-b border-neutral-100 text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
+        <div className="hidden md:grid grid-cols-12 gap-4 px-4 sm:px-6 py-3 border-b border-neutral-100 text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
           <div className="col-span-3">Txn ID / Code</div>
           <div className="col-span-2">Type</div>
           <div className="col-span-3">Property</div>
@@ -130,17 +120,19 @@ export default function AdminTransactionsPage() {
             </div>
           ) : (
             filtered.map((txn) => (
-              <div key={txn.id} className="grid grid-cols-12 gap-4 px-4 sm:px-6 py-4 hover:bg-neutral-50 transition-all items-center">
-                <div className="col-span-3 text-xs font-mono font-bold text-neutral-700">{txn.id}</div>
-                <div className="col-span-2 text-xs font-medium text-neutral-700">Direct Escrow</div>
-                <div className="col-span-3 text-xs text-neutral-600 truncate">{txn.property}</div>
-                <div className="col-span-2 text-xs font-bold text-[#122525] truncate">{txn.guest}</div>
-                <div className="col-span-1 text-xs font-bold text-[#122525]">₦{Number(txn.amount || 0).toLocaleString()}</div>
-                <div className="col-span-1 flex justify-end">
+              <div key={txn.id} className="flex flex-col md:grid md:grid-cols-12 gap-1.5 md:gap-4 px-4 sm:px-6 py-4 hover:bg-neutral-50 transition-colors md:items-center">
+                <div className="md:col-span-3 text-xs font-mono font-semibold text-[#122525] truncate">{txn.id}</div>
+                <div className="hidden md:block md:col-span-2 text-xs font-medium text-neutral-700">Direct Escrow</div>
+                <div className="md:col-span-3 text-xs text-neutral-700 font-medium truncate">{txn.property}</div>
+                <div className="md:col-span-2 text-xs text-neutral-500 md:font-bold md:text-[#122525] truncate">{txn.guest}</div>
+                <div className="flex items-center justify-between md:contents pt-1 md:pt-0">
+                <div className="md:col-span-1 text-xs font-bold text-[#122525]">₦{Number(txn.amount || 0).toLocaleString()}</div>
+                <div className="md:col-span-1 flex md:justify-end">
                   <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md border text-[11px] font-bold capitalize ${statusColors[txn.status] || statusColors.pending}`}>
                     {statusIcons[txn.status]}
                     {txn.status?.replace('_', ' ')}
                   </span>
+                </div>
                 </div>
               </div>
             ))

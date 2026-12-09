@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { XCircle, DollarSign, CheckCircle2, Clock, RefreshCw } from 'lucide-react';
+import AdminStatCards from '../AdminStatCards';
 import { getAllEscrows } from '../../../../services/supabaseService';
 import { supabase } from '../../../../lib/supabaseClient';
 
@@ -25,8 +26,8 @@ export default function AdminRefundsPage() {
   }, []);
 
   const statusColors = {
-    pending: 'bg-amber-50 text-amber-800 border-amber-200',
-    refund_requested: 'bg-amber-50 text-amber-800 border-amber-200',
+    pending: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30',
+    refund_requested: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30',
     approved: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20',
     refunded: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20',
     rejected: 'bg-red-50 text-red-800 border-red-200'
@@ -71,24 +72,13 @@ export default function AdminRefundsPage() {
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 bg-white rounded-xl border border-neutral-200 divide-y sm:divide-y-0 sm:divide-x divide-neutral-100">
-        {[
-          { label: 'Pending Refund Requests', value: refunds.filter(r => r.status === 'pending' || r.status === 'refund_requested').length, color: 'text-amber-600', icon: Clock },
-          { label: 'Approved & Settled', value: refunds.filter(r => r.status === 'refunded' || r.status === 'approved').length, color: 'text-[#018F8B]', icon: CheckCircle2 },
-          { label: 'Total Refunded Value', value: `₦${totalRefundedValue.toLocaleString()}`, color: 'text-[#122525]', icon: DollarSign }
-        ].map((s, i) => {
-          const Icon = s.icon;
-          return (
-            <div key={i} className="flex items-center justify-between gap-3 px-4 py-3 sm:block sm:p-5 sm:space-y-2">
-              <div className="flex items-center gap-2 sm:justify-between">
-                <span className="text-xs sm:text-[11px] font-medium sm:font-bold text-neutral-500">{s.label}</span>
-                <Icon className={`w-4 h-4 ${s.color}`} />
-              </div>
-              <div className={`text-lg sm:text-2xl font-bold ${s.color}`}>{s.value}</div>
-            </div>
-          );
-        })}
-      </div>
+      <AdminStatCards
+        items={[
+          { label: 'Pending requests', value: refunds.filter(r => r.status === 'pending' || r.status === 'refund_requested').length, icon: Clock, tone: 'warning' },
+          { label: 'Approved & settled', value: refunds.filter(r => r.status === 'refunded' || r.status === 'approved').length, icon: CheckCircle2 },
+          { label: 'Total refunded', value: `₦${totalRefundedValue.toLocaleString()}`, icon: DollarSign }
+        ]}
+      />
 
       {/* Refund Queue */}
       <div className="space-y-4">

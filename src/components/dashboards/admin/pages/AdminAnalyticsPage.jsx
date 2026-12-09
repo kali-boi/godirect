@@ -1,4 +1,6 @@
 import React from 'react';
+import { Wallet, Percent, Building2, AlertTriangle } from 'lucide-react';
+import AdminStatCards from '../AdminStatCards';
 
 export default function AdminAnalyticsPage({ properties = [] }) {
   const topMarkets = [
@@ -24,23 +26,14 @@ export default function AdminAnalyticsPage({ properties = [] }) {
       </div>
 
       {/* KPI Summary Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: 'Total Escrow GMV', value: '₦0.00', change: '₦0.00 Volume', desc: 'Active escrow volume' },
-          { label: 'Platform Commission', value: '₦0.00', change: '0% Fee Model', desc: 'Direct landlord model' },
-          { label: 'Active Listings', value: `${properties.length}`, change: '100% Verified', desc: 'Title deeds verified' },
-          { label: 'Active Disputes', value: '0', change: '0.0%', desc: 'Platform dispute rate' }
-        ].map((kpi, i) => (
-          <div key={i} className="bg-white p-5 rounded-xl border border-neutral-200 space-y-2">
-            <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">{kpi.label}</span>
-            <div className="text-2xl font-bold text-[#122525]">{kpi.value}</div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-[#018F8B]">{kpi.change}</span>
-              <span className="text-[11px] text-neutral-400">• {kpi.desc}</span>
-            </div>
-          </div>
-        ))}
-      </div>
+      <AdminStatCards
+        items={[
+          { label: 'Escrow volume', value: '₦0.00', icon: Wallet, hint: 'Active escrow volume' },
+          { label: 'Platform commission', value: '₦0.00', icon: Percent, hint: '0% fee · direct landlord model' },
+          { label: 'Active listings', value: `${properties.length}`, icon: Building2, hint: 'Title deeds verified' },
+          { label: 'Active disputes', value: '0', icon: AlertTriangle, tone: 'danger', hint: '0.0% dispute rate' }
+        ]}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Market Distribution */}

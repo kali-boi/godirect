@@ -1,20 +1,21 @@
 import React, { useState } from 'react';
-import { Tag, Star, Megaphone, Plus } from 'lucide-react';
+import { Tag, Star, Megaphone, Plus, Eye, Clock } from 'lucide-react';
+import AdminStatCards from '../AdminStatCards';
 
 export default function AdminPromotionsPage() {
   const [promos, setPromos] = useState([]);
 
   const statusColors = {
     active: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20',
-    scheduled: 'bg-blue-50 text-blue-800 border-blue-200',
+    scheduled: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20',
     expired: 'bg-neutral-100 text-neutral-600 border-neutral-200',
-    paused: 'bg-amber-50 text-amber-800 border-amber-200'
+    paused: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30'
   };
 
   const typeColors = {
-    'Featured Listing': 'bg-amber-50 text-amber-800',
-    'Discount Code': 'bg-blue-50 text-blue-800',
-    'Sponsored Listing': 'bg-purple-50 text-purple-800'
+    'Featured Listing': 'bg-[#CC9955]/10 text-[#8A6430]',
+    'Discount Code': 'bg-[#018F8B]/10 text-[#017774]',
+    'Sponsored Listing': 'bg-[#122525]/5 text-[#122525]'
   };
 
   return (
@@ -24,25 +25,20 @@ export default function AdminPromotionsPage() {
           <h2 className="text-2xl font-bold text-[#122525] tracking-tight">Promotions</h2>
           <p className="text-sm text-neutral-600 mt-0.5">Manage homepage features, discount codes, and sponsored listing placements.</p>
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-neutral-950 text-xs font-bold">
+        <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#018F8B] hover:bg-[#017774] text-white text-xs font-semibold transition-colors">
           <Plus className="w-4 h-4" />
           Create Promotion
         </button>
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 bg-white rounded-xl border border-neutral-200 divide-y sm:divide-y-0 sm:divide-x divide-neutral-100">
-        {[
-          { label: 'Active Campaigns', value: promos.filter(p => p.status === 'active').length, color: 'text-[#018F8B]' },
-          { label: 'Scheduled', value: promos.filter(p => p.status === 'scheduled').length, color: 'text-blue-600' },
-          { label: 'Total Impressions', value: promos.reduce((acc, p) => acc + (p.impressions || 0), 0).toLocaleString(), color: 'text-[#122525]' }
-        ].map((s, i) => (
-          <div key={i} className="flex items-center justify-between gap-3 px-4 py-3 sm:block sm:p-5 sm:space-y-2">
-            <span className="text-xs sm:text-[11px] font-medium sm:font-bold text-neutral-500">{s.label}</span>
-            <div className={`text-lg sm:text-2xl font-bold ${s.color}`}>{s.value}</div>
-          </div>
-        ))}
-      </div>
+      <AdminStatCards
+        items={[
+          { label: 'Active campaigns', value: promos.filter(p => p.status === 'active').length, icon: Megaphone },
+          { label: 'Scheduled', value: promos.filter(p => p.status === 'scheduled').length, icon: Clock, tone: 'warning' },
+          { label: 'Total impressions', value: promos.reduce((acc, p) => acc + (p.impressions || 0), 0).toLocaleString(), icon: Eye }
+        ]}
+      />
 
       {/* Promo Cards */}
       <div className="space-y-4">

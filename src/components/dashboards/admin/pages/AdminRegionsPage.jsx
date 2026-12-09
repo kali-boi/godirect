@@ -1,4 +1,6 @@
 import React from 'react';
+import { MapPin, Banknote, Building2 } from 'lucide-react';
+import AdminStatCards from '../AdminStatCards';
 
 export default function AdminRegionsPage({ properties = [] }) {
   const countCity = (keyword) =>
@@ -45,18 +47,13 @@ export default function AdminRegionsPage({ properties = [] }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {[
-          { label: 'Active markets', value: regions.length },
-          { label: 'Currency', value: 'NGN (₦)' },
-          { label: 'Total listings', value: properties.length }
-        ].map((s, i) => (
-          <div key={i} className="bg-white p-5 rounded-xl border border-neutral-200 space-y-1">
-            <span className="text-xs font-medium text-neutral-500">{s.label}</span>
-            <div className="text-2xl font-bold text-[#122525]">{s.value}</div>
-          </div>
-        ))}
-      </div>
+      <AdminStatCards
+        items={[
+          { label: 'Active markets', value: regions.length, icon: MapPin },
+          { label: 'Currency', value: 'NGN (₦)', icon: Banknote },
+          { label: 'Total listings', value: properties.length, icon: Building2 }
+        ]}
+      />
 
       <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
         <div className="overflow-x-auto">

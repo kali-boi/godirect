@@ -21,7 +21,8 @@ import {
   updateInspectionRequestStatus
 } from '../../../services/supabaseService';
 import { supabase } from '../../../lib/supabaseClient';
-import { Search, Ban, Eye, Check, X, Edit2, ToggleLeft, ToggleRight, Save, RefreshCw } from 'lucide-react';
+import { Search, Ban, Eye, Check, X, Edit2, ToggleLeft, ToggleRight, Save, RefreshCw, Wallet, Lock, CheckCircle2, AlertTriangle, Percent } from 'lucide-react';
+import AdminStatCards from './AdminStatCards';
 
 export default function AdminDashboard({ 
   properties = [], 
@@ -122,22 +123,22 @@ export default function AdminDashboard({
   }, [userSearch, userRoleFilter, userStatusFilter, userDirectory, bannedUsers]);
 
   const getInitials = (name) => (name || 'GD').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-  const avatarColors = ['bg-[#018F8B]', 'bg-indigo-500', 'bg-amber-500', 'bg-red-500', 'bg-violet-500', 'bg-[#018F8B]'];
+  const avatarColors = ['bg-[#018F8B]', 'bg-[#122525]', 'bg-[#CC9955]', 'bg-[#017774]'];
 
   const escrowStatusMeta = {
-    vaulted:           { label: 'Vaulted',           className: 'bg-blue-50 text-blue-800 border-blue-200' },
-    inspection_active: { label: 'Inspection Active', className: 'bg-amber-50 text-amber-800 border-amber-200' },
+    vaulted:           { label: 'Vaulted',           className: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20' },
+    inspection_active: { label: 'Inspection Active', className: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30' },
     released:          { label: 'Released',          className: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20' },
     refunded:          { label: 'Refunded',          className: 'bg-neutral-50 text-neutral-600 border-neutral-200' },
     frozen_dispute:    { label: 'Frozen – Dispute',  className: 'bg-red-50 text-red-800 border-red-200' }
   };
 
   const escrowKPIs = [
-    { label: 'Total GMV Vault',       value: `₦${Number(platformStats.totalGMV || 0).toLocaleString()}`, color: 'text-[#122525]',   sub: 'All time gross value' },
-    { label: 'Active Escrows',        value: String(platformStats.activeEscrowsCount || 0),              color: 'text-amber-600',   sub: 'Vaulted or in inspection' },
-    { label: 'Released Today',        value: '₦0.00',                                                   color: 'text-[#018F8B]', sub: 'Paid out to host' },
-    { label: 'Frozen (Disputes)',     value: '0',                                                       color: 'text-red-600',    sub: 'Pending admin resolution' },
-    { label: 'Platform Fee Earned',   value: `₦${Math.round(Number(platformStats.totalGMV || 0) * 0.05).toLocaleString()}`, color: 'text-[#017774]', sub: '5% of disbursed amounts' }
+    { label: 'Total held (all time)', value: `₦${Number(platformStats.totalGMV || 0).toLocaleString()}`, icon: Wallet, hint: 'Gross booking value' },
+    { label: 'Active escrows', value: String(platformStats.activeEscrowsCount || 0), icon: Lock, tone: 'warning', hint: 'Held or in inspection' },
+    { label: 'Released today', value: '₦0.00', icon: CheckCircle2, hint: 'Paid out to hosts' },
+    { label: 'Frozen (disputes)', value: '0', icon: AlertTriangle, tone: 'danger', hint: 'Awaiting admin decision' },
+    { label: 'Platform fee earned', value: `₦${Math.round(Number(platformStats.totalGMV || 0) * 0.05).toLocaleString()}`, icon: Percent, hint: '5% of released amounts' }
   ];
 
   // ── SYSTEM SETTINGS STATE ──
@@ -422,8 +423,8 @@ export default function AdminDashboard({
                         <div className="flex flex-wrap items-center gap-2 md:contents">
                           <div className="md:col-span-2">
                             <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border capitalize ${
-                              u.role === 'admin' ? 'bg-violet-50 text-violet-800 border-violet-200'
-                              : u.role === 'landlord' ? 'bg-blue-50 text-blue-800 border-blue-200'
+                              u.role === 'admin' ? 'bg-[#122525]/5 text-[#122525] border-[#122525]/15'
+                              : u.role === 'landlord' ? 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20'
                               : 'bg-neutral-100 text-neutral-700 border-neutral-200'
                             }`}>{u.role}</span>
                           </div>
@@ -431,7 +432,7 @@ export default function AdminDashboard({
                             <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${
                               u.kycStatus === 'verified' ? 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20'
                               : u.kycStatus === 'rejected' ? 'bg-red-50 text-red-800 border-red-200'
-                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30'
                             }`}>{u.kycStatus}</span>
                           </div>
                           <div className="md:col-span-2 text-xs text-neutral-500">{u.joinDate}</div>
@@ -467,18 +468,10 @@ export default function AdminDashboard({
           {activeNav === 'escrow' && (
             <div className="space-y-6 animate-fade-in">
               <h2 className="text-2xl font-bold text-[#122525] tracking-tight">Escrow vault</h2>
-              <p className="text-sm text-neutral-600 -mt-4">Guest payments held until check-in is confirmed.</p>
+              <p className="text-sm text-neutral-600 -mt-4 sm:-mt-5">Guest payments held until check-in is confirmed.</p>
 
               {/* 5-stat KPI strip */}
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                {escrowKPIs.map((kpi, i) => (
-                  <div key={i} className="bg-white rounded-xl border border-neutral-200 p-4 space-y-1">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">{kpi.label}</span>
-                    <div className={`text-xl font-bold ${kpi.color}`}>{kpi.value}</div>
-                    <p className="text-[11px] text-neutral-400">{kpi.sub}</p>
-                  </div>
-                ))}
-              </div>
+              <AdminStatCards items={escrowKPIs} />
 
               {/* Escrow Table */}
               <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
@@ -554,7 +547,7 @@ export default function AdminDashboard({
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-sm text-[#122525]">{n.title}</h4>
                         <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-md border ${
-                          n.status === 'sent' ? 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20' : 'bg-amber-50 text-amber-800 border-amber-200'
+                          n.status === 'sent' ? 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20' : 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30'
                         }`}>
                           {n.status}
                         </span>

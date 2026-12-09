@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, AlertTriangle, Clock, RefreshCw } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, Clock, RefreshCw, UserX } from 'lucide-react';
+import AdminStatCards from '../AdminStatCards';
 import { getAllProfiles } from '../../../../services/supabaseService';
 import { supabase } from '../../../../lib/supabaseClient';
 
@@ -37,9 +38,9 @@ export default function AdminKYCPage() {
     fetchKYCProfiles();
   }, []);
 
-  const riskColors = { Low: 'text-[#018F8B] bg-[#018F8B]/10', Medium: 'text-amber-600 bg-amber-50', High: 'text-red-600 bg-red-50' };
+  const riskColors = { Low: 'text-[#018F8B] bg-[#018F8B]/10', Medium: 'text-[#CC9955] bg-[#CC9955]/10', High: 'text-red-600 bg-red-50' };
   const statusColors = { 
-    pending: 'bg-amber-50 text-amber-800 border-amber-200', 
+    pending: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30', 
     verified: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20', 
     unverified: 'bg-neutral-100 text-neutral-700 border-neutral-200',
     flagged: 'bg-red-50 text-red-800 border-red-200' 
@@ -82,25 +83,14 @@ export default function AdminKYCPage() {
       </div>
 
       {/* KYC Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: 'Verified Identities', value: items.filter(i => i.status === 'verified').length, icon: ShieldCheck, color: 'text-[#018F8B]' },
-          { label: 'Pending Review', value: items.filter(i => i.status === 'pending').length, icon: Clock, color: 'text-amber-600' },
-          { label: 'Unverified / Active', value: items.filter(i => i.status === 'unverified').length, icon: Clock, color: 'text-neutral-600' },
-          { label: 'AML Flagged', value: items.filter(i => i.status === 'flagged').length, icon: AlertTriangle, color: 'text-red-500' }
-        ].map((s, i) => {
-          const Icon = s.icon;
-          return (
-            <div key={i} className="bg-white p-5 rounded-xl border border-neutral-200 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-neutral-500">{s.label}</span>
-                <Icon className={`w-4 h-4 ${s.color}`} />
-              </div>
-              <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
-            </div>
-          );
-        })}
-      </div>
+      <AdminStatCards
+        items={[
+          { label: 'Verified identities', value: items.filter(i => i.status === 'verified').length, icon: ShieldCheck },
+          { label: 'Pending review', value: items.filter(i => i.status === 'pending').length, icon: Clock, tone: 'warning' },
+          { label: 'Unverified', value: items.filter(i => i.status === 'unverified').length, icon: UserX, tone: 'muted' },
+          { label: 'AML flagged', value: items.filter(i => i.status === 'flagged').length, icon: AlertTriangle, tone: 'danger' }
+        ]}
+      />
 
       {/* Filter pills */}
       <div className="flex items-center gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

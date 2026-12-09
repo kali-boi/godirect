@@ -19,9 +19,11 @@ import {
   AlertCircle,
   Clock,
   Landmark,
-  FileText
+  FileText,
+  Footprints
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import Panorama360Viewer from './Panorama360Viewer';
 import { createProperty } from '../services/supabaseService';
 
 export default function HostPortalModal({ 
@@ -33,6 +35,7 @@ export default function HostPortalModal({
 
   const { user, profile } = useAuth();
   const [step, setStep] = useState(1);
+  const [isLinkEditorOpen, setIsLinkEditorOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
@@ -862,12 +865,22 @@ export default function HostPortalModal({
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#018F8B]/10 text-[#122525] text-xs font-semibold"
                       >
                         <span>{scene.name}</span>
+                        {(scene.hotspots?.length || 0) > 0 && (
+                          <span className="text-[10px] font-medium text-[#017774]">
+                            · {scene.hotspots.length} {scene.hotspots.length === 1 ? 'door' : 'doors'}
+                          </span>
+                        )}
                         <button
                           type="button"
                           onClick={() =>
                             setFormData({
                               ...formData,
-                              tour360Scenes: formData.tour360Scenes.filter((_, i) => i !== idx)
+                              tour360Scenes: formData.tour360Scenes
+                                .filter((_, i) => i !== idx)
+                                .map((s) => ({
+                                  ...s,
+                                  hotspots: (s.hotspots || []).filter((h) => h.targetId !== scene.id)
+                                }))
                             })
                           }
                           className="text-neutral-500 hover:text-red-600"
@@ -878,7 +891,59 @@ export default function HostPortalModal({
                     ))}
                   </div>
                 )}
+
+                {formData.tour360Scenes.length >= 2 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsLinkEditorOpen(true)}
+                    className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-[#018F8B]/30 bg-[#018F8B]/5 hover:bg-[#018F8B]/10 text-left transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="w-8 h-8 rounded-lg bg-[#018F8B] text-white flex items-center justify-center shrink-0">
+                        <Footprints className="w-4 h-4" />
+                      </span>
+                      <span>
+                        <span className="block text-xs font-semibold text-[#122525]">Link rooms into a walkthrough</span>
+                        <span className="block text-[11px] text-neutral-500">
+                          Tap each doorway in your 360° photos and choose where it leads.
+                        </span>
+                      </span>
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#018F8B] shrink-0">
+                      {formData.tour360Scenes.reduce((n, s) => n + (s.hotspots?.length || 0), 0)} linked
+                    </span>
+                  </button>
+                )}
               </div>
+
+              {isLinkEditorOpen && (
+                <div className="fixed inset-0 z-[80] bg-black flex flex-col">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 bg-white border-b border-neutral-200">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#122525]">Link rooms</p>
+                      <p className="text-[11px] text-neutral-500 truncate">
+                        Tap a doorway → pick the room it leads to. Use the room tabs to move between rooms.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsLinkEditorOpen(false)}
+                      className="px-4 py-2 rounded-lg bg-[#122525] hover:bg-[#1c3737] text-white text-xs font-semibold shrink-0"
+                    >
+                      Done
+                    </button>
+                  </div>
+                  <div className="flex-1 min-h-0">
+                    <Panorama360Viewer
+                      editable
+                      scenes={formData.tour360Scenes}
+                      onScenesChange={(next) =>
+                        setFormData((prev) => ({ ...prev, tour360Scenes: next }))
+                      }
+                    />
+                  </div>
+                </div>
+              )}
 
               {/* Optional 3D Walkthrough Tour Link (Matterport / Kuula / 360°) */}
               <div className="space-y-1.5 pt-2 border-t border-slate-200">

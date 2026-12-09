@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { MessageSquare, CheckCircle2, Clock } from 'lucide-react';
+import AdminStatCards from '../AdminStatCards';
 
 export default function AdminSupportPage() {
   const [tickets, setTickets] = useState([]);
 
-  const priorityColors = { High: 'text-red-600 bg-red-50', Medium: 'text-amber-600 bg-amber-50', Low: 'text-neutral-600 bg-neutral-100' };
+  const priorityColors = { High: 'text-red-600 bg-red-50', Medium: 'text-[#CC9955] bg-[#CC9955]/10', Low: 'text-neutral-600 bg-neutral-100' };
   const statusColors = {
     open: 'bg-red-50 text-red-800 border-red-200',
-    in_progress: 'bg-amber-50 text-amber-800 border-amber-200',
+    in_progress: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30',
     resolved: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20'
   };
 
@@ -22,24 +23,13 @@ export default function AdminSupportPage() {
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 bg-white rounded-xl border border-neutral-200 divide-y sm:divide-y-0 sm:divide-x divide-neutral-100">
-        {[
-          { label: 'Open Tickets', value: tickets.filter(t => t.status === 'open').length, color: 'text-red-600', icon: Clock },
-          { label: 'In Progress', value: tickets.filter(t => t.status === 'in_progress').length, color: 'text-amber-600', icon: MessageSquare },
-          { label: 'Resolved This Month', value: tickets.filter(t => t.status === 'resolved').length, color: 'text-[#018F8B]', icon: CheckCircle2 }
-        ].map((s, i) => {
-          const Icon = s.icon;
-          return (
-            <div key={i} className="flex items-center justify-between gap-3 px-4 py-3 sm:block sm:p-5 sm:space-y-2">
-              <div className="flex items-center gap-2 sm:justify-between">
-                <span className="text-xs sm:text-[11px] font-medium sm:font-bold text-neutral-500">{s.label}</span>
-                <Icon className={`w-4 h-4 ${s.color}`} />
-              </div>
-              <div className={`text-lg sm:text-2xl font-bold ${s.color}`}>{s.value}</div>
-            </div>
-          );
-        })}
-      </div>
+      <AdminStatCards
+        items={[
+          { label: 'Open tickets', value: tickets.filter(t => t.status === 'open').length, icon: Clock, tone: 'danger' },
+          { label: 'In progress', value: tickets.filter(t => t.status === 'in_progress').length, icon: MessageSquare, tone: 'warning' },
+          { label: 'Resolved this month', value: tickets.filter(t => t.status === 'resolved').length, icon: CheckCircle2 }
+        ]}
+      />
 
       {/* Tickets List */}
       <div className="space-y-4">

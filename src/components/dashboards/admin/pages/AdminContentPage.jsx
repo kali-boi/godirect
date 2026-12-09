@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Eye, Flag, CheckCircle2, XCircle, Building2, ShieldCheck } from 'lucide-react';
+import AdminStatCards from '../AdminStatCards';
 
 export default function AdminContentPage() {
   const [items, setItems] = useState([]);
 
   const statusColors = {
-    pending_review: 'bg-amber-50 text-amber-800 border-amber-200',
+    pending_review: 'bg-[#CC9955]/10 text-[#8A6430] border-[#CC9955]/30',
     cleared: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20',
     removed: 'bg-red-50 text-red-800 border-red-200'
   };
@@ -21,18 +22,13 @@ export default function AdminContentPage() {
       </div>
 
       {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 bg-white rounded-xl border border-neutral-200 divide-y sm:divide-y-0 sm:divide-x divide-neutral-100">
-        {[
-          { label: 'Pending Moderation', value: items.filter(i => i.status === 'pending_review').length, color: 'text-amber-600' },
-          { label: 'Cleared Listings', value: items.filter(i => i.status === 'cleared').length, color: 'text-[#018F8B]' },
-          { label: 'Removed Listings', value: items.filter(i => i.status === 'removed').length, color: 'text-red-500' }
-        ].map((s, i) => (
-          <div key={i} className="flex items-center justify-between gap-3 px-4 py-3 sm:block sm:p-5 sm:space-y-2">
-            <span className="text-xs sm:text-[11px] font-medium sm:font-bold text-neutral-500">{s.label}</span>
-            <div className={`text-lg sm:text-2xl font-bold ${s.color}`}>{s.value}</div>
-          </div>
-        ))}
-      </div>
+      <AdminStatCards
+        items={[
+          { label: 'Pending moderation', value: items.filter(i => i.status === 'pending_review').length, icon: Flag, tone: 'warning' },
+          { label: 'Cleared listings', value: items.filter(i => i.status === 'cleared').length, icon: CheckCircle2 },
+          { label: 'Removed listings', value: items.filter(i => i.status === 'removed').length, icon: XCircle, tone: 'danger' }
+        ]}
+      />
 
       {/* Flagged Listings */}
       <div className="space-y-4">
