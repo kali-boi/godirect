@@ -138,7 +138,7 @@ export default function BookingModal({
               </div>
               <div className="flex justify-between font-black text-sm text-slate-900 pt-2 border-t border-slate-200">
                 <span>Total Amount Due</span>
-                <span className="text-[#0B2545] text-base">{currencySymbol}{totalAmount.toLocaleString()}</span>
+                <span className="text-[#122525] text-base">{currencySymbol}{totalAmount.toLocaleString()}</span>
               </div>
             </div>
 
@@ -224,7 +224,7 @@ export default function BookingModal({
             <button
               type="submit"
               disabled={isProcessing}
-              className="w-full py-3.5 rounded-2xl bg-[#0B2545] hover:bg-[#122525] text-white font-black text-xs shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+              className="w-full py-3.5 rounded-2xl bg-[#122525] hover:bg-[#122525] text-white font-black text-xs shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
             >
               {isProcessing ? (
                 <>
@@ -265,7 +265,7 @@ export default function BookingModal({
                 if (onConfirmSuccess) onConfirmSuccess();
                 onClose();
               }}
-              className="w-full py-3.5 rounded-2xl bg-[#0B2545] text-white text-xs font-bold shadow-md hover:bg-[#122525] transition-all"
+              className="w-full py-3.5 rounded-2xl bg-[#122525] text-white text-xs font-bold shadow-md hover:bg-[#122525] transition-all"
             >
               Done & Return to Properties
             </button>

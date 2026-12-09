@@ -78,7 +78,7 @@ export default function PWAInstallPrompt() {
 
   return (
     <div className="fixed bottom-4 inset-x-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-bounce-in font-['Host_Grotesk']">
-      <div className="bg-[#0B2545] text-white border border-[#CC9955]/30 rounded-3xl p-4 sm:p-5 shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-xl relative overflow-hidden">
+      <div className="bg-[#122525] text-white border border-[#CC9955]/30 rounded-3xl p-4 sm:p-5 shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-xl relative overflow-hidden">
         
         {/* Subtle Background Glow */}
         <div className="absolute -top-10 -right-10 w-28 h-28 bg-[#018F8B]/30 rounded-full blur-2xl pointer-events-none" />
@@ -112,7 +112,7 @@ export default function PWAInstallPrompt() {
               <div className="pt-2 flex items-center gap-2">
                 <button
                   onClick={handleInstallClick}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#018F8B] to-[#0B2545] hover:opacity-90 text-white font-bold text-xs shadow-sm transition-all active:scale-95 border border-teal-400/30"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#018F8B] to-[#122525] hover:opacity-90 text-white font-bold text-xs shadow-sm transition-all active:scale-95 border border-teal-400/30"
                 >
                   <Download className="w-3.5 h-3.5 text-[#CC9955]" />
                   <span>{isIOS ? 'How to Install' : 'Add to Home Screen'}</span>

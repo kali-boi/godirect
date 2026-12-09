@@ -32,7 +32,7 @@ export default function AdminHeader({
   };
 
   return (
-    <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 px-6 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 px-4 sm:px-6 flex items-center justify-between gap-4">
       {/* Search */}
       <div className="flex-1 max-w-md relative">
         <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -75,7 +75,7 @@ export default function AdminHeader({
         >
           <Bell className="w-[18px] h-[18px]" />
           {pendingCount > 0 && (
-            <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#018F8B] text-white text-[10px] font-semibold flex items-center justify-center">
+            <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#018F8B] text-white text-[11px] font-semibold flex items-center justify-center">
               {pendingCount}
             </span>
           )}

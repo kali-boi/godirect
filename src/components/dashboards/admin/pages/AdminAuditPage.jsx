@@ -8,44 +8,44 @@ export default function AdminAuditPage() {
   ];
 
   const categoryColors = {
-    Verification: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    Verification: 'bg-[#018F8B]/10 text-[#017774] border-[#018F8B]/20',
     Financial: 'bg-blue-50 text-blue-800 border-blue-200',
     'Content Moderation': 'bg-amber-50 text-amber-800 border-amber-200',
     Compliance: 'bg-purple-50 text-purple-800 border-purple-200',
-    Settings: 'bg-slate-100 text-slate-700 border-slate-200',
-    Security: 'bg-rose-50 text-rose-800 border-rose-200'
+    Settings: 'bg-neutral-100 text-neutral-700 border-neutral-200',
+    Security: 'bg-red-50 text-red-800 border-red-200'
   };
 
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-black text-slate-900">Platform Audit Logs</h2>
-          <p className="text-xs text-slate-500 mt-1">Immutable record of all admin actions performed on the platform.</p>
+          <h2 className="text-2xl font-bold text-[#122525] tracking-tight">Audit logs</h2>
+          <p className="text-sm text-neutral-600 mt-0.5">Immutable record of all admin actions performed on the platform.</p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl">
+        <div className="flex items-center gap-2 text-xs font-bold text-[#018F8B] bg-[#018F8B]/10 border border-[#018F8B]/20 px-3.5 py-2 rounded-xl">
           <ShieldCheck className="w-4 h-4" />
           Audit-Grade Immutable Log
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 bg-white rounded-xl border border-neutral-200 divide-y sm:divide-y-0 sm:divide-x divide-neutral-100">
         {[
           { label: 'Platform Events Recorded', value: `${logs.length}` },
           { label: 'Admin Security Status', value: '100% Verified' },
           { label: 'Active Session Security', value: 'Strict TLS 1.3' }
         ].map((s, i) => (
-          <div key={i} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-            <span className="text-[11px] font-bold text-slate-500">{s.label}</span>
-            <div className="text-xl font-black text-slate-900">{s.value}</div>
+          <div key={i} className="flex items-center justify-between gap-3 px-4 py-3 sm:block sm:p-5 sm:space-y-2">
+            <span className="text-xs sm:text-[11px] font-medium sm:font-bold text-neutral-500">{s.label}</span>
+            <div className="text-lg sm:text-xl font-bold text-[#122525]">{s.value}</div>
           </div>
         ))}
       </div>
 
       {/* Audit Log Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="grid grid-cols-12 gap-3 px-6 py-3 border-b border-slate-100 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+      <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
+        <div className="grid grid-cols-12 gap-3 px-4 sm:px-6 py-3 border-b border-neutral-100 text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
           <div className="col-span-2">Log ID / Time</div>
           <div className="col-span-2">Admin</div>
           <div className="col-span-3">Action</div>
@@ -53,18 +53,18 @@ export default function AdminAuditPage() {
           <div className="col-span-2 text-right">Category</div>
         </div>
 
-        <div className="divide-y divide-slate-50">
+        <div className="divide-y divide-neutral-50">
           {logs.map((log) => (
-            <div key={log.id} className="grid grid-cols-12 gap-3 px-6 py-4 hover:bg-slate-50 transition-all items-center">
+            <div key={log.id} className="grid grid-cols-12 gap-3 px-4 sm:px-6 py-4 hover:bg-neutral-50 transition-all items-center">
               <div className="col-span-2 space-y-0.5">
-                <span className="text-[11px] font-mono font-bold text-slate-700 block">{log.id}</span>
-                <span className="text-[10px] text-slate-400 block">{log.timestamp}</span>
+                <span className="text-[11px] font-mono font-bold text-neutral-700 block">{log.id}</span>
+                <span className="text-[11px] text-neutral-400 block">{log.timestamp}</span>
               </div>
-              <div className="col-span-2 text-xs font-bold text-slate-900">{log.adminName}</div>
-              <div className="col-span-3 text-xs font-medium text-slate-700">{log.action}</div>
-              <div className="col-span-3 text-xs text-slate-500 truncate" title={log.target}>{log.target}</div>
+              <div className="col-span-2 text-xs font-bold text-[#122525]">{log.adminName}</div>
+              <div className="col-span-3 text-xs font-medium text-neutral-700">{log.action}</div>
+              <div className="col-span-3 text-xs text-neutral-500 truncate" title={log.target}>{log.target}</div>
               <div className="col-span-2 flex justify-end">
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${categoryColors[log.category] || categoryColors.Settings}`}>
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${categoryColors[log.category] || categoryColors.Settings}`}>
                   {log.category}
                 </span>
               </div>

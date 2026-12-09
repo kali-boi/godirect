@@ -374,7 +374,7 @@ export default function AuthModal({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#018F8B] via-[#0B2545] to-[#122525] text-white text-xs font-black shadow-lg shadow-[#018F8B]/20 hover:opacity-95 transition-all transform active:scale-98 flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#018F8B] via-[#122525] to-[#122525] text-white text-xs font-black shadow-lg shadow-[#018F8B]/20 hover:opacity-95 transition-all transform active:scale-98 flex items-center justify-center gap-2"
           >
             {loading ? (
               <>

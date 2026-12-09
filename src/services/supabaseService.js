@@ -240,6 +240,22 @@ export async function getUserBookings(userId) {
   }
 }
 
+export async function getHostBookings(hostId) {
+  try {
+    const { data, error } = await supabase
+      .from('bookings')
+      .select('*, properties(title, city, state, images)')
+      .eq('host_id', hostId)
+      .order('check_in_date', { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+  } catch (err) {
+    console.warn('getHostBookings error:', err);
+    return [];
+  }
+}
+
 export async function getEscrowTransactions(userId) {
   try {
     const { data, error } = await supabase

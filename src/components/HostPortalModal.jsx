@@ -301,7 +301,7 @@ export default function HostPortalModal({
       <div className="relative w-full max-w-2xl bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] text-slate-900">
         
         {/* Header - Solid Navy with Crisp White Elements */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#0B2545] text-white border-b border-slate-800 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#122525] text-white border-b border-slate-800 shrink-0">
           <div className="flex items-center gap-3">
             <div className="bg-white p-1.5 rounded-xl shadow-xs">
               <img
@@ -405,13 +405,13 @@ export default function HostPortalModal({
                     })}
                     className={`p-4 rounded-2xl border-2 text-left transition-all space-y-1 ${
                       !formData.isShortLet
-                        ? 'border-[#0B2545] bg-slate-100/80 shadow-xs'
+                        ? 'border-[#122525] bg-slate-100/80 shadow-xs'
                         : 'border-slate-200 hover:border-slate-300 bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-extrabold text-sm text-slate-950">Long-Term Lease / Rental</span>
-                      <Building2 className="w-4 h-4 text-[#0B2545]" />
+                      <Building2 className="w-4 h-4 text-[#122525]" />
                     </div>
                     <p className="text-[11px] text-slate-600">Priced per annum (₦/year) with 0% middleman commission.</p>
                   </button>
@@ -446,7 +446,7 @@ export default function HostPortalModal({
                       onClick={() => setFormData({ ...formData, type: t.id })}
                       className={`p-2.5 rounded-xl text-xs font-bold border transition-all text-left ${
                         formData.type === t.id
-                          ? 'bg-[#0B2545] text-white border-[#0B2545] shadow-xs'
+                          ? 'bg-[#122525] text-white border-[#122525] shadow-xs'
                           : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300'
                       }`}
                     >
@@ -697,7 +697,7 @@ export default function HostPortalModal({
                   </p>
                 </div>
 
-                <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B2545] text-white text-xs font-bold hover:bg-slate-800 cursor-pointer shadow-sm">
+                <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#122525] text-white text-xs font-bold hover:bg-slate-800 cursor-pointer shadow-sm">
                   <ImageIcon className="w-4 h-4" />
                   <span>Choose Photos from Device</span>
                   <input
@@ -760,7 +760,7 @@ export default function HostPortalModal({
                         <img src={imgSrc} alt={`Property upload ${idx + 1}`} className="w-full h-full object-cover" />
                         
                         {idx === 0 && (
-                          <span className="absolute top-2 left-2 bg-[#0B2545] text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-xs">
+                          <span className="absolute top-2 left-2 bg-[#122525] text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-xs">
                             Cover Photo
                           </span>
                         )}
@@ -994,7 +994,7 @@ export default function HostPortalModal({
               </div>
 
               {/* 0% Commission Summary Badge */}
-              <div className="p-4 rounded-2xl bg-[#0B2545] text-white flex items-center justify-between gap-4 shadow-sm">
+              <div className="p-4 rounded-2xl bg-[#122525] text-white flex items-center justify-between gap-4 shadow-sm">
                 <div>
                   <div className="font-extrabold text-sm text-[#CC9955]">GoDirect 0% Host Commission Guarantee</div>
                   <p className="text-xs text-slate-300">You receive 100% of your listed price directly into your bank account.</p>
@@ -1026,7 +1026,7 @@ export default function HostPortalModal({
               <button
                 type="button"
                 onClick={() => setStep(step + 1)}
-                className="px-6 py-2.5 rounded-xl bg-[#0B2545] text-white text-xs font-bold hover:bg-slate-800 shadow-md"
+                className="px-6 py-2.5 rounded-xl bg-[#122525] text-white text-xs font-bold hover:bg-slate-800 shadow-md"
               >
                 Continue
               </button>

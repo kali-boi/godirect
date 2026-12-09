@@ -28,7 +28,7 @@ import { getProperties } from './services/supabaseService';
 import { Heart, Search, Sparkles, Building2, ArrowRight, ShieldAlert, ArrowLeftRight, Loader2, Zap } from 'lucide-react';
 
 export default function App() {
-  const { user, profile, role } = useAuth();
+  const { user, profile, role, verifiedRole, session, loading: authLoading } = useAuth();
   const [properties, setProperties] = useState([]);
   const [isLoadingProperties, setIsLoadingProperties] = useState(true);
   
@@ -66,12 +66,26 @@ export default function App() {
 
   // When user signs in, route them to their real portal if on public or user
   useEffect(() => {
-    if (role === 'admin' && (currentPortal === 'public' || currentPortal === 'user')) {
+    if (verifiedRole === 'admin' && (currentPortal === 'public' || currentPortal === 'user')) {
       setCurrentPortal('admin');
-    } else if (role === 'landlord' && (currentPortal === 'public' || currentPortal === 'user')) {
+    } else if (verifiedRole === 'landlord' && (currentPortal === 'public' || currentPortal === 'user')) {
       setCurrentPortal('landlord');
     }
-  }, [role]);
+  }, [verifiedRole]);
+
+  // Only show a portal the signed-in account is actually allowed into.
+  // Data is protected by database rules; this keeps the screens private too.
+  const isPortalAllowed = (portal) => {
+    if (portal === 'public') return true;
+    if (!session) return false;
+    if (portal === 'user') return true;
+    if (portal === 'landlord') return verifiedRole === 'landlord' || verifiedRole === 'admin';
+    if (portal === 'admin') return verifiedRole === 'admin';
+    return false;
+  };
+  const isCheckingAccess =
+    currentPortal !== 'public' && (authLoading || (session && verifiedRole === null));
+  const activePortal = isPortalAllowed(currentPortal) ? currentPortal : 'public';
   
   // Public View Filters
   const [activeView, setActiveView] = useState('public'); // 'public' | 'short-lets' | 'rentals' | 'wishlist'
@@ -163,7 +177,11 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] transition-colors duration-300">
       
       {/* 1. GUEST / RENTER DASHBOARD (SEPARATED) */}
-      {currentPortal === 'user' ? (
+      {isCheckingAccess ? (
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full border-2 border-neutral-200 border-t-[#018F8B] animate-spin" />
+        </div>
+      ) : activePortal === 'user' ? (
         <UserDashboard
           wishlistProperties={wishlistPropertiesList}
           properties={properties}
@@ -184,9 +202,9 @@ export default function App() {
       ) : 
 
       /* 2. LANDLORD & SHORT-LETTER DASHBOARD (SEPARATED) */
-      currentPortal === 'landlord' ? (
+      activePortal === 'landlord' ? (
         <LandlordDashboard
-          properties={properties}
+          properties={properties.filter((p) => p.hostId === user?.id)}
           onOpenHostPortal={() => setIsHostPortalOpen(true)}
           onOpenChatWithHost={(prop) => {
             setActiveChatProperty(prop);
@@ -199,7 +217,7 @@ export default function App() {
       ) :
 
       /* 3. SUPER ADMIN DASHBOARD (SEPARATED) */
-      currentPortal === 'admin' ? (
+      activePortal === 'admin' ? (
         <AdminDashboard
           properties={properties}
           onReturnToPublic={() => setCurrentPortal('public')}
@@ -414,7 +432,7 @@ export default function App() {
                           setStayTypeFilter('all');
                           setActiveView('public');
                         }}
-                        className="px-5 py-2.5 rounded-xl bg-[#0B2545] text-white text-xs font-bold hover:bg-slate-800 transition-all shadow-xs"
+                        className="px-5 py-2.5 rounded-xl bg-[#122525] text-white text-xs font-bold hover:bg-slate-800 transition-all shadow-xs"
                       >
                         Reset All Filters
                       </button>

@@ -40,6 +40,10 @@ export function AuthProvider({ children }) {
 
   const [loading, setLoading] = useState(true);
 
+  // Role confirmed from the database this session. The cached `role` above is
+  // only for instant UI; access to protected portals waits for this value.
+  const [verifiedRole, setVerifiedRole] = useState(null);
+
   // Sync state to localStorage cache
   useEffect(() => {
     if (user) {
@@ -73,6 +77,11 @@ export function AuthProvider({ children }) {
         setSession(activeSession);
         setUser(activeSession.user);
         fetchUserProfile(activeSession.user.id);
+      } else {
+        // No real session: drop any stale cached identity.
+        setUser(null);
+        setProfile(null);
+        setRole(null);
       }
       setLoading(false);
     }).catch(err => {
@@ -90,6 +99,7 @@ export function AuthProvider({ children }) {
         setUser(null);
         setProfile(null);
         setRole(null);
+        setVerifiedRole(null);
         localStorage.removeItem('godirect_user');
         localStorage.removeItem('godirect_profile');
         localStorage.removeItem('godirect_role');
@@ -113,16 +123,19 @@ export function AuthProvider({ children }) {
 
       if (error) {
         console.warn('Error fetching profile from Supabase:', error);
+        setVerifiedRole('user'); // least privilege if the role can't be confirmed
         return;
       }
 
       if (data) {
         setProfile(data);
         setRole(data.role || 'user');
+        setVerifiedRole(data.role || 'user');
       } else {
         // If profile row doesn't exist yet in public.profiles, use auth metadata
         const { data: authData } = await supabase.auth.getUser();
-        const metaRole = authData?.user?.user_metadata?.role || 'user';
+        // Signup metadata is user-controlled: never trust it for "admin".
+        const metaRole = authData?.user?.user_metadata?.role === 'landlord' ? 'landlord' : 'user';
         const metaName = authData?.user?.user_metadata?.full_name || '';
         const metaPhone = authData?.user?.user_metadata?.phone || '';
         
@@ -135,9 +148,11 @@ export function AuthProvider({ children }) {
         };
         setProfile(fallbackProfile);
         setRole(metaRole);
+        setVerifiedRole(metaRole);
       }
     } catch (err) {
       console.warn('Profile fetch error:', err);
+      setVerifiedRole('user');
     }
   }
 
@@ -159,7 +174,9 @@ export function AuthProvider({ children }) {
   };
 
   // Sign up with specified role ('user' | 'landlord' | 'admin')
-  const signUpWithRole = async (email, password, fullName, chosenRole = 'user', phone = '') => {
+  const signUpWithRole = async (email, password, fullName, requestedRole = 'user', phone = '') => {
+    // Only renter or host can be chosen at signup. Admins are promoted in the database.
+    const chosenRole = requestedRole === 'landlord' ? 'landlord' : 'user';
     setLoading(true);
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -219,6 +236,7 @@ export function AuthProvider({ children }) {
       setUser(null);
       setProfile(null);
       setRole(null);
+      setVerifiedRole(null);
     } catch (error) {
       console.warn('Sign out error:', error);
     } finally {
@@ -231,6 +249,7 @@ export function AuthProvider({ children }) {
     user,
     profile,
     role,
+    verifiedRole,
     loading,
     signInWithPassword,
     signUpWithRole,
